@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sim League</title>
+<style>
+:root{--bg:#0b1220;--panel:#131d30;--panel2:#1a2740;--ink:#f1f4f8;--mute:#8fa0b8;--line:#2a3a56;--neg:#ff7b6b;--pos:#4fd69c;--hl:#e8c04f;--fin:#3dbd7d;--ctp:#5aa7ff;--p0:#ff9f5a;--p1:#b79dff;--p2:#ff7fb0;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#eef1f6;--panel:#fff;--panel2:#e6ebf3;--ink:#101a2b;--mute:#5a6a82;--line:#cdd6e3;--neg:#c0392b;--pos:#12794f;--hl:#f2cf6b;--fin:#7bd6a4;--ctp:#a9cdfb;--p0:#c9631a;--p1:#6a46d6;--p2:#c2386f;color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;padding:16px;padding-bottom:40px}
+main{max-width:980px;margin:0 auto}
+h1{margin:0;font-size:28px}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 14px}
+h2{font-size:19px;margin:22px 0 8px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.lead{font-size:20px;font-weight:700}
+.note{color:var(--mute);font-size:13px;margin-top:4px}
+.stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pc{border-left:5px solid var(--c);background:var(--panel2);border-radius:10px;padding:8px 10px;min-width:0}
+.pc b{display:block;color:var(--c);font-size:18px}
+.pc .big{font-size:24px;font-weight:700}
+.pc .s{font-size:13px;color:var(--mute)}
+.pc .mv{font-size:17px;font-weight:700;white-space:nowrap}
+.r .pl{white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+td,th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;color:var(--mute);font-weight:400;white-space:normal}
+th{font-weight:700}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+summary{cursor:pointer;padding:12px 14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .t{font-weight:700;font-size:17px}
+summary .m{color:var(--mute);font-size:13px}
+summary .r{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:14px}
+details[open] summary{border-bottom:1px solid var(--line)}
+.in{padding:10px 14px 14px}
+.card td,.card th{text-align:center;padding:5px 4px;font-size:14px;min-width:26px}
+.card td.l,.card th.l{text-align:left;padding-left:6px;min-width:60px;position:sticky;left:0;background:var(--panel);z-index:1}
+.card tr.hd td,.card tr.hd th{background:var(--panel2);color:var(--mute);font-size:12px}
+.card tr.hd th{color:var(--ink);font-size:13px}
+.card tr.hd td.l,.card tr.hd th.l{background:var(--panel2)}
+.card td.sum,.card th.sum{font-weight:700;border-left:1px solid var(--line)}
+.card tr.net td{font-weight:700}
+.card tr.pn td{border-top:2px solid var(--line)}
+.hl{background:var(--hl);color:#1b1404}.fin{background:var(--fin);color:#04170d}.ctpw{background:var(--ctp);color:#04122b}.cap{color:var(--neg);font-weight:700}
+.c{display:inline-block;min-width:1.6em;line-height:1.45em;border:1.5px solid currentColor;border-radius:50%}
+.c.d{outline:1.5px solid currentColor;outline-offset:1.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{padding:3px 10px;border-radius:99px;background:var(--ctp);color:#04122b;font-size:13px;font-weight:600}
+.chip.none{background:var(--panel2);color:var(--mute)}
+.settle{font-weight:600;margin:6px 0}
+.legend{color:var(--mute);font-size:12px;margin-top:8px}
+@media (max-width:560px){body{padding:10px}h1{font-size:24px}.pc .big{font-size:19px}.pc b{font-size:16px}td,th{padding:5px 4px;font-size:14px}}
+</style>
+</head>
+<body>
+<main id="app"><h1>Sim League</h1><p class="sub">Loading…</p></main>
+<script id="league-data" type="application/json">{"updated":"2026-12-28","cards":[{"format":"sim-league-card","version":1,"season":"2026-27","roundNumber":1,"date":"2026-12-14","course":"Kananaskis Country Golf Course - Mt. Kidd Course","tee":"Senior","matchId":"m0","holes":[{"par":4,"idx":3},{"par":5,"idx":1},{"par":4,"idx":7},{"par":3,"idx":13},{"par":4,"idx":17},{"par":5,"idx":9},{"par":4,"idx":15},{"par":3,"idx":11},{"par":4,"idx":5},{"par":4,"idx":10},{"par":4,"idx":18},{"par":3,"idx":14},{"par":4,"idx":4},{"par":5,"idx":6},{"par":4,"idx":12},{"par":3,"idx":16},{"par":4,"idx":8},{"par":5,"idx":2}],"gross":[[5,6,4,3,5,6,5,4,5,5,4,4,5,6,5,3,5,6],[5,7,5,4,4,9,4,3,6,5,5,3,4,7,5,1,5,6],[4,6,5,3,5,6,5,4,4,4,5,4,5,6,4,4,5,7]],"ctp":[{"hole":4,"winner":0},{"hole":8,"winner":null},{"hole":12,"winner":null},{"hole":16,"winner":1}],"before":{"season":"2026-27","roundsPlayed":0,"players":[{"name":"John","hcp":14,"hcpHistory":[14],"points":0,"dollars":0,"skins":0,"ctpWins":0,"frontWins":0,"backWins":0,"totalWins":0,"birdies":0,"eagles":0,"bestGross":null},{"name":"Joe","hcp":18,"hcpHistory":[18],"points":0,"dollars":0,"skins":0,"ctpWins":0,"frontWins":0,"backWins":0,"totalWins":0,"birdies":0,"eagles":0,"bestGross":null},{"name":"Mark","hcp":16,"hcpHistory":[16],"points":0,"dollars":0,"skins":0,"ctpWins":0,"frontWins":0,"backWins":0,"totalWins":0,"birdies":0,"eagles":0,"bestGross":null}]},"result":{"net":[[4,5,3,2,5,5,5,3,4,4,4,3,4,5,4,3,4,5],[4,6,4,3,3,7,3,2,5,4,4,2,3,6,4,0,4,5],[3,5,4,2,5,5,4,3,3,3,5,3,4,5,3,3,4,6]],"cappedGross":[[5,6,4,3,5,6,5,4,5,5,4,4,5,6,5,3,5,6],[5,7,5,4,4,8,4,3,6,5,5,3,4,7,5,1,5,6],[4,6,5,3,5,6,5,4,4,4,5,4,5,6,4,4,5,7]],"front":[36,37,34],"back":[36,32,36],"total":[72,69,70],"skins":[1,6,4],"points":[4,10,7],"money":{"front":[-1,-1,2],"back":[-1,2,-1],"total":[-1,2,-1],"skins":[-1,2,-1],"ctp":[0.25,0.25,-0.5]},"dollars":[-3.75,5.25,-1.5],"overPar":[14,15,14]},"after":{"season":"2026-27","roundsPlayed":1,"players":[{"name":"John","hcp":14,"hcpHistory":[14,14],"points":4,"dollars":-3.75,"skins":1,"ctpWins":1,"frontWins":0,"backWins":0,"totalWins":0,"birdies":0,"eagles":0,"bestGross":86},{"name":"Joe","hcp":17,"hcpHistory":[18,15],"points":10,"dollars":5.25,"skins":6,"ctpWins":1,"frontWins":0,"backWins":1,"totalWins":1,"birdies":0,"eagles":1,"bestGross":87},{"name":"Mark","hcp":15,"hcpHistory":[16,14],"points":7,"dollars":-1.5,"skins":4,"ctpWins":0,"frontWins":1,"backWins":0,"totalWins":0,"birdies":0,"eagles":0,"bestGross":86}]}},{"format":"sim-league-card","version":1,"season":"2026-27","roundNumber":2,"date":"2026-12-21","course":"Kananaskis Country Golf Course - Mt. Kidd Course","tee":"Senior","matchId":"m1","holes":[{"par":4,"idx":3},{"par":5,"idx":1},{"par":4,"idx":7},{"par":3,"idx":13},{"par":4,"idx":17},{"par":5,"idx":9},{"par":4,"idx":15},{"par":3,"idx":11},{"par":4,"idx":5},{"par":4,"idx":10},{"par":4,"idx":18},{"par":3,"idx":14},{"par":4,"idx":4},{"par":5,"idx":6},{"par":4,"idx":12},{"par":3,"idx":16},{"par":4,"idx":8},{"par":5,"idx":2}],"gross":[[4,3,5,6,5,4,5,5,4,4,5,6,5,3,5,6,5,6],[9,4,3,6,5,5,3,4,7,5,1,5,6,5,7,5,4,4],[3,5,6,5,4,4,4,5,4,5,6,4,4,5,7,4,6,5]],"ctp":[{"hole":4,"winner":2},{"hole":8,"winner":2},{"hole":12,"winner":0},{"hole":16,"winner":null}],"before":{"season":"2026-27","roundsPlayed":1,"players":[{"name":"John","hcp":14,"hcpHistory":[14,14],"points":4,"dollars":-3.75,"skins":1,"ctpWins":1,"frontWins":0,"backWins":0,"totalWins":0,"birdies":0,"eagles":0,"bestGross":86},{"name":"Joe","hcp":17,"hcpHistory":[18,15],"points":10,"dollars":5.25,"skins":6,"ctpWins":1,"frontWins":0,"backWins":1,"totalWins":1,"birdies":0,"eagles":1,"bestGross":87},{"name":"Mark","hcp":15,"hcpHistory":[16,14],"points":7,"dollars":-1.5,"skins":4,"ctpWins":0,"frontWins":1,"backWins":0,"totalWins":0,"birdies":0,"eagles":0,"bestGross":86}]},"result":{"net":[[3,2,4,5,5,3,5,4,3,3,5,5,4,2,4,5,4,5],[6,3,2,5,4,4,2,3,6,4,1,4,5,4,6,4,3,3],[2,4,5,4,4,3,3,4,3,4,6,3,3,4,6,4,5,4]],"cappedGross":[[4,3,5,6,5,4,5,5,4,4,5,6,5,3,5,5,5,6],[7,4,3,6,5,5,3,4,7,5,1,5,6,5,7,5,4,4],[3,5,6,5,4,4,4,5,4,5,6,4,4,5,7,4,6,5]],"front":[34,35,32],"back":[37,34,39],"total":[71,69,71],"skins":[4,6,4],"points":[5,10,7],"money":{"front":[-1,-1,2],"back":[-1,2,-1],"total":[-1,2,-1],"skins":[-1,2,-1],"ctp":[0,-0.75,0.75]},"dollars":[-4,4.25,-0.25],"overPar":[13,14,14]},"after":{"season":"2026-27","roundsPlayed":2,"players":[{"name":"John","hcp":14,"hcpHistory":[14,14,13],"points":9,"dollars":-7.75,"skins":5,"ctpWins":2,"frontWins":0,"backWins":0,"totalWins":0,"birdies":1,"eagles":2,"bestGross":85},{"name":"Joe","hcp":16,"hcpHistory":[18,15,14],"points":20,"dollars":9.5,"skins":12,"ctpWins":1,"frontWins":0,"backWins":2,"totalWins":2,"birdies":4,"eagles":2,"bestGross":86},{"name":"Mark","hcp":15,"hcpHistory":[16,14,14],"points":14,"dollars":-1.75,"skins":8,"ctpWins":2,"frontWins":2,"backWins":0,"totalWins":0,"birdies":2,"eagles":0,"bestGross":86}]}},{"format":"sim-league-card","version":1,"season":"2026-27","roundNumber":3,"date":"2026-12-28","course":"Kananaskis Country Golf Course - Mt. Kidd Course","tee":"Senior","matchId":"m2","holes":[{"par":4,"idx":3},{"par":5,"idx":1},{"par":4,"idx":7},{"par":3,"idx":13},{"par":4,"idx":17},{"par":5,"idx":9},{"par":4,"idx":15},{"par":3,"idx":11},{"par":4,"idx":5},{"par":4,"idx":10},{"par":4,"idx":18},{"par":3,"idx":14},{"par":4,"idx":4},{"par":5,"idx":6},{"par":4,"idx":12},{"par":3,"idx":16},{"par":4,"idx":8},{"par":5,"idx":2}],"gross":[[5,6,5,4,5,5,4,4,5,6,5,3,5,6,5,6,4,3],[5,3,4,7,5,1,5,6,5,7,5,4,4,9,4,3,6,5],[5,4,4,4,5,4,5,6,4,4,5,7,4,6,5,3,5,6]],"ctp":[{"hole":4,"winner":1},{"hole":8,"winner":null},{"hole":12,"winner":2},{"hole":16,"winner":0}],"before":{"season":"2026-27","roundsPlayed":2,"players":[{"name":"John","hcp":14,"hcpHistory":[14,14,13],"points":9,"dollars":-7.75,"skins":5,"ctpWins":2,"frontWins":0,"backWins":0,"totalWins":0,"birdies":1,"eagles":2,"bestGross":85},{"name":"Joe","hcp":16,"hcpHistory":[18,15,14],"points":20,"dollars":9.5,"skins":12,"ctpWins":1,"frontWins":0,"backWins":2,"totalWins":2,"birdies":4,"eagles":2,"bestGross":86},{"name":"Mark","hcp":15,"hcpHistory":[16,14,14],"points":14,"dollars":-1.75,"skins":8,"ctpWins":2,"frontWins":2,"backWins":0,"totalWins":0,"birdies":2,"eagles":0,"bestGross":86}]},"result":{"net":[[4,5,4,3,5,4,4,3,4,5,5,2,4,5,4,5,3,2],[4,2,3,5,5,0,4,5,4,6,5,3,3,7,3,2,5,4],[4,3,3,3,5,3,4,5,3,3,5,5,3,5,4,3,4,5]],"cappedGross":[[5,6,5,4,5,5,4,4,5,6,5,3,5,6,5,5,4,3],[5,3,4,6,5,1,5,6,5,7,5,4,4,8,4,3,6,5],[5,4,4,4,5,4,5,6,4,4,5,6,4,6,5,3,5,6]],"front":[36,32,33],"back":[35,38,37],"total":[71,70,70],"skins":[4,4,2],"points":[6,7,5],"money":{"front":[-1,2,-1],"back":[2,-1,-1],"total":[-1,0.5,0.5],"skins":[0.5,0.5,-1],"ctp":[0,0,0]},"dollars":[0.5,2,-2.5],"overPar":[13,14,13]},"after":{"season":"2026-27","roundsPlayed":3,"players":[{"name":"John","hcp":13,"hcpHistory":[14,14,13,13],"points":15,"dollars":-7.25,"skins":9,"ctpWins":3,"frontWins":0,"backWins":1,"totalWins":0,"birdies":1,"eagles":3,"bestGross":85},{"name":"Joe","hcp":14,"hcpHistory":[18,15,14,14],"points":27,"dollars":11.5,"skins":16,"ctpWins":2,"frontWins":1,"backWins":2,"totalWins":2.5,"birdies":4,"eagles":4,"bestGross":86},{"name":"Mark","hcp":14,"hcpHistory":[16,14,14,13],"points":19,"dollars":-4.25,"skins":10,"ctpWins":3,"frontWins":2,"backWins":0,"totalWins":0.5,"birdies":4,"eagles":0,"bestGross":85}]}}]}</script>
+<script>
+(function () {
+  'use strict';
+  var D; try { D = JSON.parse(document.getElementById('league-data').textContent); } catch (e) { D = null; }
+  var app = document.getElementById('app');
+  if (!D || !D.cards || !D.cards.length) { app.innerHTML = '<h1>Sim League</h1><p class="sub">No rounds yet.</p>'; return; }
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var money = function (v) { v = Math.round(v * 100) / 100; return v > 0 ? '+$' + v.toFixed(2) : v < 0 ? '−$' + Math.abs(v).toFixed(2) : '$0.00'; };
+  var mc = function (v) { return v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : ''; };
+  var num = function (v) { return Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1); };
+  var frac = function (v) { var t = Math.round(v * 6), w = Math.floor(t / 6), g = ['', '⅙', '⅓', '½', '⅔', '⅚'][t % 6]; return (w || !g ? String(w) : '') + g; };
+  var sum = function (a, s, e) { var t = 0; for (var i = s; i < e; i++) t += a[i] || 0; return t; };
+  var fmtDate = function (d) { if (!d) return ''; var p = d.split('-'); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1] - 1]; return mo + ' ' + (+p[2]) + ', ' + p[0]; };
+  var cards = D.cards.slice().sort(function (a, b) { return a.roundNumber - b.roundNumber; });
+  var last = cards[cards.length - 1], S = last.after, names = S.players.map(function (p) { return p.name; });
+  var col = function (i) { return 'var(--p' + i + ')'; };
+  var nm = function (i) { return '<b style="color:' + col(i) + '">' + esc(names[i]) + '</b>'; };
+
+  function transfers(d) {
+    var a = d.map(function (v, i) { return { i: i, v: Math.round(v * 100) }; }).filter(function (x) { return x.v !== 0; }), out = [];
+    while (a.length) { a.sort(function (x, y) { return x.v - y.v; }); var lo = a[0], hi = a[a.length - 1]; if (lo.v >= 0 || hi.v <= 0) break;
+      var amt = Math.min(-lo.v, hi.v); out.push({ from: lo.i, to: hi.i, amt: amt / 100 }); lo.v += amt; hi.v -= amt;
+      for (var j = a.length - 1; j >= 0; j--) if (a[j].v === 0) a.splice(j, 1); }
+    return out;
+  }
+
+  var h = '<h1>Sim League</h1><p class="sub">' + esc(S.season ? S.season + ' season' : '') + ' · ' + S.roundsPlayed + ' round' + (S.roundsPlayed === 1 ? '' : 's') + ' played · updated ' + esc(fmtDate(D.updated)) + '</p>';
+
+  // Standings
+  var pts = S.players.map(function (p) { return p.points; }), mx = Math.max.apply(null, pts), ld = [];
+  pts.forEach(function (v, i) { if (v === mx) ld.push(i); });
+  var srt = pts.slice().sort(function (a, b) { return b - a; });
+  var banner = ld.length === 3 ? 'League points are level' : ld.length === 2 ? names[ld[0]] + ' and ' + names[ld[1]] + ' are tied for the lead' : names[ld[0]] + ' leads by ' + num(srt[0] - srt[1]) + ' point' + (srt[0] - srt[1] === 1 ? '' : 's');
+  h += '<div class="box"><div class="lead">' + esc(banner) + '</div><div class="note">Points leader collects $20 from each of the others at season close, March 31.</div><div class="stand">';
+  S.players.forEach(function (p, i) {
+    h += '<div class="pc" style="--c:' + col(i) + '"><b>' + esc(p.name) + '</b><div class="big">' + num(p.points) + ' pts</div><div class="mv ' + mc(p.dollars) + '">' + money(p.dollars) + '</div><div class="s">Handicap next ' + p.hcp + '</div></div>';
+  });
+  h += '</div></div>';
+
+  // Season stats
+  var th = '<tr><th></th>' + names.map(function (n, i) { return '<th style="color:' + col(i) + '">' + esc(n) + '</th>'; }).join('') + '</tr>';
+  var row = function (lab, f) { return '<tr><td>' + lab + '</td>' + S.players.map(function (p, i) { return '<td>' + f(p, i) + '</td>'; }).join('') + '</tr>'; };
+  var avg = function (i) { var t = 0; cards.forEach(function (c) { t += sum(c.result.cappedGross[i], 0, 18); }); return (t / cards.length).toFixed(1); };
+  h += '<h2>Season stats</h2><div class="box scroll"><table>' + th +
+    row('League points', function (p) { return num(p.points); }) +
+    row('Money', function (p) { return '<span class="' + mc(p.dollars) + '">' + money(p.dollars) + '</span>'; }) +
+    row('Handicap next round', function (p) { return p.hcp; }) +
+    row('Skins', function (p) { return p.skins; }) +
+    row('Closest to the pin', function (p) { return p.ctpWins; }) +
+    row('Front 9 wins', function (p) { return frac(p.frontWins); }) +
+    row('Back 9 wins', function (p) { return frac(p.backWins); }) +
+    row('Total wins', function (p) { return frac(p.totalWins); }) +
+    row('Birdies', function (p) { return p.birdies; }) +
+    row('Eagles', function (p) { return p.eagles; }) +
+    row('Best gross', function (p) { return p.bestGross == null ? '–' : p.bestGross; }) +
+    row('Average gross', function (p, i) { return avg(i); }) +
+    '</table><div class="note">Gross scores are after the net double bogey cap. Wins: a win counts 1, a two-way tie ½ each, a three-way tie ⅓ each.</div></div>';
+
+  // Points and money by round
+  h += '<h2>Round by round</h2><div class="box scroll"><table><tr><th>Round</th>' + names.map(function (n, i) { return '<th style="color:' + col(i) + '">' + esc(n) + '</th>'; }).join('') + '</tr>';
+  cards.slice().reverse().forEach(function (c) {
+    h += '<tr><td>' + c.roundNumber + ' · ' + esc(fmtDate(c.date)) + '</td>' + c.result.dollars.map(function (v, i) { return '<td><span class="' + mc(v) + '">' + money(v) + '</span><br><span class="note">' + num(c.result.points[i]) + ' pts</span></td>'; }).join('') + '</tr>';
+  });
+  h += '</table></div>';
+
+  // Every round's card
+  h += '<h2>Round cards</h2>';
+  cards.slice().reverse().forEach(function (c, ci) {
+    var r = c.result, par = c.holes.map(function (x) { return x.par; }), B = c.before.players;
+    var win = function (arr) { var m = Math.min.apply(null, arr), w = []; arr.forEach(function (v, i) { if (v === m) w.push(i); }); return w.length === 3 ? [] : w; };
+    var tw = win(r.total);
+    h += '<details' + (ci === 0 ? ' open' : '') + '><summary><div class="t">Round ' + c.roundNumber + ' · ' + esc(fmtDate(c.date)) + '</div><div class="m">' + esc(c.course || '') + (c.tee ? ' · ' + esc(c.tee) + ' tees' : '') + '</div><div class="r">' +
+      names.map(function (n, i) { return '<span class="pl">' + nm(i) + ' ' + sum(r.cappedGross[i], 0, 18) + ' / ' + r.total[i] + ' net <span class="' + mc(r.dollars[i]) + '">' + money(r.dollars[i]) + '</span>' + (tw.length === 1 && tw[0] === i ? ' ★' : '') + '</span>'; }).join('') + '</div></summary><div class="in">';
+    var tr = transfers(r.dollars);
+    h += tr.length ? tr.map(function (x) { return '<div class="settle">' + nm(x.from) + ' paid ' + nm(x.to) + ' $' + x.amt.toFixed(2) + '</div>'; }).join('') : '<div class="settle">All square</div>';
+    // skins by hole from net scores
+    var skin = []; for (var k = 0; k < 18; k++) { var col3 = r.net.map(function (n) { return n[k]; }), m = Math.min.apply(null, col3), w = []; col3.forEach(function (v, i) { if (v === m) w.push(i); }); skin.push(w.length === 1 ? w[0] : -1); }
+    var ctpW = {}; (c.ctp || []).forEach(function (x) { if (x.winner != null) ctpW[x.hole] = x.winner; });
+    var order = []; for (var a = 0; a < 9; a++) order.push(a); order.push('O'); for (a = 9; a < 18; a++) order.push(a); order.push('I', 'T');
+    var lead = { O: win(r.front), I: win(r.back), T: tw };
+    var mark = function (v, p) { var d = v - p; return d <= -2 ? '<span class="c d">' + v + '</span>' : d === -1 ? '<span class="c">' + v + '</span>' : v; };
+    var t = '<div class="scroll"><table class="card"><tr class="hd"><th class="l">Hole</th>' + order.map(function (k) { return typeof k === 'number' ? '<th>' + (k + 1) + '</th>' : '<th class="sum">' + { O: 'Out', I: 'In', T: 'Tot' }[k] + '</th>'; }).join('') + '</tr>';
+    t += '<tr class="hd"><td class="l">Par</td>' + order.map(function (k) { return typeof k === 'number' ? '<td>' + par[k] + '</td>' : '<td class="sum">' + (k === 'O' ? sum(par, 0, 9) : k === 'I' ? sum(par, 9, 18) : sum(par, 0, 18)) + '</td>'; }).join('') + '</tr>';
+    names.forEach(function (n, i) {
+      var g = r.cappedGross[i], ne = r.net[i], raw = c.gross[i];
+      t += '<tr class="pn"><td class="l" style="color:' + col(i) + ';font-weight:700">' + esc(n) + ' <span class="note">(' + B[i].hcp + ')</span></td>' + order.map(function (k) {
+        if (typeof k === 'number') return '<td class="' + (raw[k] > g[k] ? 'cap ' : '') + (ctpW[k + 1] === i ? 'ctpw' : '') + '">' + mark(g[k], par[k]) + '</td>';
+        return '<td class="sum">' + (k === 'O' ? sum(g, 0, 9) : k === 'I' ? sum(g, 9, 18) : sum(g, 0, 18)) + '</td>';
+      }).join('') + '</tr>';
+      t += '<tr class="net"><td class="l">Net</td>' + order.map(function (k) {
+        if (typeof k === 'number') return '<td class="' + (skin[k] === i ? 'hl' : '') + '">' + mark(ne[k], par[k]) + '</td>';
+        var v = k === 'O' ? r.front[i] : k === 'I' ? r.back[i] : r.total[i];
+        return '<td class="sum ' + (lead[k].indexOf(i) >= 0 ? 'fin' : '') + '">' + v + '</td>';
+      }).join('') + '</tr>';
+    });
+    t += '</table></div>';
+    h += t;
+    h += '<div class="chips">' + (c.ctp || []).map(function (x) { return x.winner == null ? '<span class="chip none">#' + x.hole + ' no winner</span>' : '<span class="chip">#' + x.hole + ' ' + esc(names[x.winner]) + '</span>'; }).join('') + '</div>';
+    h += '<div class="scroll"><table><tr><th></th>' + names.map(function (n, i) { return '<th style="color:' + col(i) + '">' + esc(n) + '</th>'; }).join('') + '</tr>' +
+      [['Front', 'front'], ['Back', 'back'], ['Total', 'total'], ['Skins', 'skins'], ['Closest pin', 'ctp']].map(function (b) {
+        return '<tr><td>' + b[0] + '</td>' + r.money[b[1]].map(function (v) { return '<td class="' + mc(v) + '">' + (Math.abs(v) > 0.004 ? money(v) : '–') + '</td>'; }).join('') + '</tr>';
+      }).join('') +
+      '<tr><td><b>Net</b></td>' + r.dollars.map(function (v) { return '<td class="' + mc(v) + '"><b>' + money(v) + '</b></td>'; }).join('') + '</tr>' +
+      '<tr><td>Skins won</td>' + r.skins.map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr>' +
+      '<tr><td>League points</td>' + r.points.map(function (v) { return '<td>' + num(v) + '</td>'; }).join('') + '</tr>' +
+      '<tr><td>Handicap, this round → next</td>' + B.map(function (p, i) { return '<td>' + p.hcp + ' → ' + c.after.players[i].hcp + '</td>'; }).join('') + '</tr></table></div>';
+    h += '<div class="legend">Gold = skin · green = front, back or total winner · blue = closest to the pin · red = capped at net double bogey · circle = birdie · double circle = eagle · ★ = round winner</div>';
+    h += '</div></details>';
+  });
+  app.innerHTML = h;
+})();
+</script>
+</body>
+</html>
