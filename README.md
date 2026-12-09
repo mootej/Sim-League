@@ -53,7 +53,11 @@ We will track league points in the background all season, only when all three of
 
 ________________________________________
 
-Claude created asked a few questions, we reviewed a couple of mockup scorecards and Claude wrote the code for a HTML scorecard and league summary sheet that shows a live scorecard. It also updates handicaps and keeps a summary.  Finally, it creates a file to host a website on GitHub where the  guys can see the league results.
+Claude created asked a few questions, we reviewed a couple of mockup scorecards and Claude wrote the code for a HTML scorecard and league summary sheet that shows a live scorecard. It also updates handicaps and keeps a summary.  
+
+Claude created this: sim-league-scorecard.html which you start after you start the round of golf on Pureplay.  One caveat, you need to enable accessories in Pureplay on the settings page and approve it's use one-time.
+
+Finally, it creates a file to host a website on GitHub where the  guys can see the league results.
 
 Awesome and I'm not even a coder :-)
 
