@@ -1,3 +1,10 @@
+We're using Pureplay golf sim to play league golf.  Pureplay has an Accessory API that shares all the game play data over a websocket.
+
+Here's the info on that:
+https://github.com/PureplayGolf/Pureplay-Accessory
+
+I gave that to Claude along with our rules for scoring, betting and league points:
+
 We’re switching to Puerplay…
 
 -	To equalize driving distance, we’ll start with boosting driver distance
@@ -45,4 +52,8 @@ We will track league points in the background all season, only when all three of
 •	Season Payout: At the end of the season, the overall points leader collects $20.00 from each of the other two players (+$40.00 total).
 
 ________________________________________
+
+Claude created asked a few questions, we reviewed a couple of mockup scorecards and Claude wrote the code for a HTML scorecard and league summary sheet that shows a live scorecard. It also updates handicaps and keeps a summary.  Finally, it creates a file to host a website on GitHub where the  guys can see the league results.
+
+Awesome and I'm not even a coder :-)
 
