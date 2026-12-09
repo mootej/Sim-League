@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sim League Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* One unit u = 1% of the screen width, or 1.78% of its height on wider screens, so the board fits any TV without scrolling. */
+:root{--u:min(1vw,1.7778vh);--hl:#e8c04f;--fin:#3dbd7d;--ctp:#5aa7ff;--hlink:#1b1404;
+  --bg:#0b1220;--panel:#131d30;--panel2:#1a2740;--ink:#f1f4f8;--mute:#8fa0b8;--line:#2a3a56;--neg:#ff7b6b;--pos:#4fd69c;
+  --p0:#ff9f5a;--p1:#b79dff;--p2:#ff7fb0;color-scheme:dark}
+:root[data-theme="light"]{--hl:#f2cf6b;--fin:#7bd6a4;--ctp:#a9cdfb;--bg:#eef1f6;--panel:#fff;--panel2:#e6ebf3;--ink:#101a2b;--mute:#5a6a82;
+  --line:#cdd6e3;--neg:#c0392b;--pos:#12794f;--p0:#c9631a;--p1:#6a46d6;--p2:#c2386f;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Barlow Semi Condensed","Bahnschrift","Arial Narrow",system-ui,sans-serif;font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.app{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*24);grid-template-rows:auto minmax(0,1fr) auto;gap:calc(var(--u)*.9);padding:calc(var(--u)*1.1) calc(var(--u)*1.3)}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--u)*2)}
+h1{margin:0;font-size:calc(var(--u)*3);line-height:1;font-weight:700;letter-spacing:.01em}
+.sub{font-size:calc(var(--u)*1.5);color:var(--mute);margin-top:calc(var(--u)*.35)}
+.next{text-align:right;font-size:calc(var(--u)*2.1);font-weight:600;line-height:1.05}
+.next small{display:block;font-size:calc(var(--u)*1.2);color:var(--mute);font-weight:500;margin-bottom:calc(var(--u)*.2)}
+.main{min-width:0;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*.8)}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--u)*.8);overflow:hidden}
+table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:center}
+td,th{padding:0;border-bottom:1px solid var(--line);position:relative;overflow:visible;font-weight:500}
+th.hn,td.hn{font-size:calc(var(--u)*1.55);font-weight:700;height:calc(var(--u)*3)}
+tr.hd td,tr.hd th{background:var(--panel2)}
+tr.par td{height:calc(var(--u)*2.3);font-size:calc(var(--u)*1.5);font-weight:700}
+tr.yd td,tr.ix td{height:calc(var(--u)*1.8);font-size:calc(var(--u)*1.1);color:var(--mute)}
+th.cur{box-shadow:inset 0 calc(var(--u)*-.28) 0 var(--ink)}
+td.ml{text-align:left;padding-left:calc(var(--u)*.7);font-size:calc(var(--u)*1.1);color:var(--mute)}
+td.sum,th.sum{border-left:2px solid var(--line);border-right:2px solid var(--line);font-weight:700;background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+td.nm{text-align:left;padding-left:calc(var(--u)*.9);border-left:calc(var(--u)*.5) solid var(--pc);vertical-align:middle}
+.nm b{display:block;font-size:calc(var(--u)*2.1);line-height:1;color:var(--pc);font-weight:700}
+.nm span{display:block;font-size:calc(var(--u)*1.05);color:var(--mute);margin-top:calc(var(--u)*.3)}
+td.rl{text-align:left;padding-left:calc(var(--u)*.6);font-size:calc(var(--u)*1.05);color:var(--mute)}
+tr.g td{border-top:2px solid var(--line);height:calc(var(--u)*3);font-size:calc(var(--u)*1.65)}
+tr.n td{height:calc(var(--u)*3.3);font-size:calc(var(--u)*1.8);font-weight:700}
+tr.s td,tr.p td{height:calc(var(--u)*2.05);font-size:calc(var(--u)*1.25);color:var(--mute)}
+tr.s td.sum,tr.p td.sum{color:var(--ink)}
+tr.p td{border-bottom:0}
+.todo{opacity:.35}
+.cap{color:var(--neg);font-weight:700}
+.hl,td.sum.hl{background:var(--hl);color:var(--hlink)!important}
+.fin,td.sum.fin{background:var(--fin);color:#04170d!important}
+.ctpw{background:var(--ctp);color:#04122b!important}
+.c{display:inline-block;width:1.5em;height:1.5em;line-height:1.38em;border:2px solid currentColor;border-radius:50%}
+.c.d{outline:2px solid currentColor;outline-offset:2px}
+.st{position:absolute;top:.15em;right:.25em;font-size:.5em;letter-spacing:-.12em;color:var(--mute);line-height:1}
+.ctpbar{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*.6) calc(var(--u)*.7);font-size:calc(var(--u)*1.35);min-height:calc(var(--u)*2.4)}
+.ctpbar .t{color:var(--mute);margin-right:calc(var(--u)*.3)}
+.chip{padding:calc(var(--u)*.25) calc(var(--u)*.8);border-radius:99px;background:var(--ctp);color:#04122b;font-weight:600}
+.chip.none{background:var(--panel2);color:var(--mute)}
+.side{display:flex;flex-direction:column;gap:calc(var(--u)*.8);min-height:0}
+.card{flex:1 1 0;min-height:0;background:var(--panel);border:1px solid var(--line);border-left:calc(var(--u)*.6) solid var(--pc);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.8) calc(var(--u)*1.1);display:flex;flex-direction:column;justify-content:space-between}
+.card.lead{background:var(--panel2);box-shadow:0 0 0 2px var(--pc)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline}
+.card h2{margin:0;font-size:calc(var(--u)*2.2);color:var(--pc);font-weight:700;line-height:1}
+.card .tag{font-size:calc(var(--u)*1.1);font-weight:700;padding:calc(var(--u)*.15) calc(var(--u)*.7);border-radius:99px;background:var(--pc);color:var(--bg)}
+.card .nums{display:flex;justify-content:space-between;align-items:flex-end}
+.card .big{font-size:calc(var(--u)*3.5);font-weight:700;line-height:.95;white-space:nowrap}
+.card .cap2{font-size:calc(var(--u)*1.05);color:var(--mute);margin-top:calc(var(--u)*.2)}
+.card .cap2{font-size:calc(var(--u)*1.05);color:var(--mute);margin-top:calc(var(--u)*.2)}
+.card .det{font-size:calc(var(--u)*1.2);color:var(--mute);white-space:nowrap}
+.card .det b{color:var(--ink)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.settle{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.8) calc(var(--u)*1.1)}
+.settle h3{margin:0;font-size:calc(var(--u)*1.7);font-weight:700}
+.settle .w{font-size:calc(var(--u)*1.05);color:var(--mute);margin-bottom:calc(var(--u)*.4)}
+.settle .l{font-size:calc(var(--u)*1.75);line-height:1.35;font-weight:600}
+.settle .l b{font-weight:700}
+.seas{display:none;grid-column:1/-1;grid-row:2;min-height:0;grid-template-columns:1.45fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:calc(var(--u)*.9)}
+body.sv .main,body.sv .side{display:none}
+body.sv .seas{display:grid}
+.lead-banner{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*2);background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.8) calc(var(--u)*1.3)}
+.lead-banner b{font-size:calc(var(--u)*2.4);font-weight:700}
+.lead-banner span{font-size:calc(var(--u)*1.25);color:var(--mute)}
+.sbox{background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.6) calc(var(--u)*1);min-height:0;overflow:hidden}
+.sbox h4{margin:0 0 calc(var(--u)*.3);font-size:calc(var(--u)*1.3);color:var(--mute);font-weight:500}
+table.sx{width:100%;table-layout:fixed;border-collapse:collapse}
+.sx th{font-size:calc(var(--u)*2.1);font-weight:700;text-align:right;height:calc(var(--u)*2.8);border-bottom:2px solid var(--line)}
+.sx td{height:calc(var(--u)*2.6);text-align:right;font-size:calc(var(--u)*2.1);font-weight:600;border-bottom:1px solid var(--line)}
+.sx td.sl{text-align:left;font-size:calc(var(--u)*1.35);color:var(--mute);font-weight:500;padding-left:calc(var(--u)*.4)}
+.sx tr.grp td{height:calc(var(--u)*2);font-size:calc(var(--u)*1.3);font-weight:700;color:var(--ink);text-align:left;border-bottom:0;padding-top:calc(var(--u)*.5);vertical-align:bottom}
+.sx tr.aft td{font-weight:700;font-size:calc(var(--u)*2.5)}
+.sx tr.aft td.sl{font-size:calc(var(--u)*1.6);color:var(--ink);font-weight:700}
+.sx td.hl{border-radius:calc(var(--u)*.4)}
+.snote{grid-column:1/-1;font-size:calc(var(--u)*1.15);color:var(--mute)}
+#msg{color:var(--hl)}
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*.7) calc(var(--u)*1.4);font-size:calc(var(--u)*1.05);color:var(--mute)}
+footer button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--u)*.5);padding:calc(var(--u)*.25) calc(var(--u)*.9);cursor:pointer}
+footer button:focus-visible,footer input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+footer input[type=range]{width:calc(var(--u)*14);vertical-align:middle}
+.lg{display:inline-flex;align-items:center;gap:.4em}
+.lg i{display:inline-block;width:1.4em;height:.9em;border-radius:.2em}
+@media (max-width:1000px){body{overflow:auto}.app{height:auto;display:block}.board{overflow-x:auto}table{min-width:900px}.side{margin-top:12px}.card{min-height:120px}:root{--u:min(1.9vw,12px)}table{--u:10px}}
+</style>
+<style>
+.board{position:relative}
+.wait{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:calc(var(--u)*.8);background:var(--panel);text-align:center;font-size:calc(var(--u)*2.2);font-weight:600;padding:calc(var(--u)*2)}
+.wait small{font-size:calc(var(--u)*1.3);color:var(--mute);font-weight:500;max-width:70%}
+body.waiting .wait{display:flex}
+footer{opacity:.45;transition:opacity .2s}
+footer:hover,footer:focus-within{opacity:1}
+.pill{font-weight:700;padding:calc(var(--u)*.2) calc(var(--u)*.8);border-radius:99px;border:1px solid var(--line)}
+.pill.ok{color:var(--pos)}.pill.bad{color:var(--neg)}.pill.warn{color:var(--hl)}
+.legend{display:inline-flex;flex-wrap:wrap;gap:calc(var(--u)*.4) calc(var(--u)*1.2)}
+td.fix{cursor:pointer}
+#msg{position:fixed;top:calc(var(--u)*.8);left:50%;transform:translateX(-50%);max-width:70vw;z-index:5;background:var(--panel2);color:var(--hl);font-weight:600;font-size:calc(var(--u)*1.3);border:1px solid var(--hl);border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.5) calc(var(--u)*1.2);opacity:1!important}
+#msg:empty{display:none}
+button.attn{border-color:var(--hl);color:var(--hl);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:10}
+.modal[hidden]{display:none}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 26px;width:min(640px,92vw);max-height:92vh;overflow:auto;font-size:17px}
+.dlg h2{margin:0 0 6px;font-size:26px}.dlg h3{margin:18px 0 4px;font-size:18px}
+.dlg p{margin:4px 0 10px;color:var(--mute)}
+.dlg .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.dlg label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:15px}
+.dlg input{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.dlg button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer}
+.dlg button:focus-visible,.dlg input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.dlg .row{display:flex;gap:10px;margin-top:14px}
+.dlg .err{color:var(--neg);min-height:1.2em}
+body.test header h1::after{content:'  \00b7  TEST REPLAY';color:var(--hl);font-size:.55em}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1>Sim League</h1><div class="sub" id="sub"></div></div>
+    <div class="next" id="next"></div>
+  </header>
+  <div class="main">
+    <div class="board"><table id="tbl"></table><div class="wait" id="wait"></div></div>
+    <div class="ctpbar" id="ctp"></div>
+  </div>
+  <div class="side">
+    <div id="cards" style="display:contents"></div>
+    <div class="settle" id="settle"></div>
+  </div>
+  <div class="seas" id="seas"></div>
+  <footer id="foot">
+    <span id="conn" class="pill">Not connected</span>
+    <button id="sv">Season view (S)</button>
+    <button id="setupBtn">Setup</button>
+    <button id="load">Load previous card</button><input type="file" id="file" accept=".json,application/json" hidden>
+    <button id="save">Save round card</button>
+    <button id="webBtn">League website</button>
+    <button id="saveLog">Save log</button>
+    <button id="replay">Replay a log</button><input type="file" id="replayFile" accept=".jsonl,.json,.txt" hidden>
+    <button id="theme">Theme</button>
+    <span class="legend">
+      <span class="lg"><i style="background:var(--hl)"></i>skin hole or current leader</span>
+      <span class="lg"><i style="background:var(--fin)"></i>decided</span>
+      <span class="lg"><i style="background:var(--ctp)"></i>closest to the pin</span>
+      <span class="lg" style="color:var(--neg)">red: capped at net double bogey</span>
+      <span>Dots = handicap strokes · circle = birdie · double circle = eagle</span>
+    </span>
+  </footer>
+</div>
+<div id="msg" role="status"></div>
+
+<div class="modal" id="web" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="webTitle">
+    <h2 id="webTitle">League website</h2>
+    <p id="webInfo"></p>
+    <p>This saves one file, <b>index.html</b>, with the standings, season stats and every round card. Upload it to your GitHub site after each round and the guys' link shows the latest.</p>
+    <input type="file" id="webFiles" accept=".json,application/json" multiple hidden>
+    <div class="row"><button id="webSave">Save website file</button><button id="webAdd">Add round card files</button><button id="webClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="setup" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="setupTitle">
+    <h2 id="setupTitle">Season setup</h2>
+    <p id="setupNow"></p>
+    <h3>Option 1 · Continue from the last round</h3>
+    <p>Pick the round card saved after your last round. Handicaps, points and money carry over.</p>
+    <button id="setupLoad">Load previous round card</button>
+    <h3>Option 2 · Start a new season</h3>
+    <p>Only for the first round of the season. Names must match the first names used in Pureplay.</p>
+    <div class="grid">
+      <label>Season <input id="sLabel" type="text" value="2026-27"></label><span></span>
+      <label>Player 1 <input id="sN0" type="text" value="John"></label><label>Starting handicap <input id="sH0" type="number" min="0" max="54" step="1"></label>
+      <label>Player 2 <input id="sN1" type="text" value="Joe"></label><label>Starting handicap <input id="sH1" type="number" min="0" max="54" step="1"></label>
+      <label>Player 3 <input id="sN2" type="text" value="Mark"></label><label>Starting handicap <input id="sH2" type="number" min="0" max="54" step="1"></label>
+    </div>
+    <p id="setupErr" class="err"></p>
+    <div class="row"><button id="setupStart">Start new season</button><button id="setupClose">Close</button></div>
+  </div>
+</div>
+
+<script>
+// Sim league rules engine. Pure functions, no Pureplay connection, no browser needed.
+// Works in Node (module.exports) and in a browser (window.ScorecardEngine).
+(function (root) {
+  'use strict';
+
+  // Handicap strokes a player gets on one hole. idx is the hole's stroke index (1 = hardest).
+  function strokesOnHole(hcp, idx) {
+    return Math.floor(hcp / 18) + ((hcp % 18) >= idx ? 1 : 0);
+  }
+
+  // Most a player can score on a hole: par + maxOver + the handicap strokes they get there.
+  // maxOver = 2 is "net double bogey". Pass null to turn the cap off.
+  function capGross(gross, par, strokes, maxOver) {
+    if (maxOver == null) return gross;
+    return Math.min(gross, par + maxOver + strokes);
+  }
+
+  // Settle one $-per-player bet among exactly three players.
+  // values: one number per player. lowWins: true for scores, false for skins counts.
+  // Returns units won/lost: outright win = +2 / -1 / -1, 2-way tie = +0.5 / +0.5 / -1, 3-way tie = 0.
+  function settle(values, lowWins) {
+    const best = lowWins ? Math.min(...values) : Math.max(...values);
+    const winners = values.map((v, i) => (v === best ? i : -1)).filter(i => i >= 0);
+    if (winners.length === 3) return [0, 0, 0];
+    if (winners.length === 1) return values.map((_, i) => (i === winners[0] ? 2 : -1));
+    return values.map((_, i) => (winners.includes(i) ? 0.5 : -1));
+  }
+
+  // Who wins a segment, as player indexes. Empty when all three tie.
+  function leaders(values, lowWins) {
+    const best = lowWins ? Math.min(...values) : Math.max(...values);
+    const w = values.map((v, i) => (v === best ? i : -1)).filter(i => i >= 0);
+    return w.length === 3 ? [] : w;
+  }
+
+  // Points for a segment: outright = full, 2-way tie = half each, 3-way = 0.
+  function segmentPoints(values, full) {
+    const w = leaders(values, true);
+    const out = [0, 0, 0];
+    if (w.length === 1) out[w[0]] = full;
+    else if (w.length === 2) w.forEach(i => (out[i] = full / 2));
+    return out;
+  }
+
+  const sum = (a, s, e) => a.slice(s, e).reduce((x, y) => x + y, 0);
+
+  /**
+   * Score a round (complete or in progress).
+   * round = {
+   *   holes:   [{ par, idx }, ... 18],
+   *   players: [{ name, hcp, gross: [..up to 18..] }, x3],
+   *   ctp:     [{ hole: 3, winner: 2 }, ...]   winner = player index, null if nobody on the green
+   * }
+   * opts = { stake: 1, ctpStake: 0.25, maxOver: 2 }
+   */
+  function scoreRound(round, opts) {
+    const o = Object.assign({ stake: 1, ctpStake: 0.25, maxOver: 2 }, opts || {});
+    const H = round.holes, P = round.players;
+    if (P.length !== 3) throw new Error('League rounds need exactly three players.');
+    const N = Math.min(...P.map(p => p.gross.length));
+
+    const per = P.map(p => {
+      const cappedGross = [], net = [], capped = [], strokes = [];
+      for (let k = 0; k < N; k++) {
+        const s = strokesOnHole(p.hcp, H[k].idx);
+        const c = capGross(p.gross[k], H[k].par, s, o.maxOver);
+        strokes.push(s); cappedGross.push(c); capped.push(p.gross[k] > c); net.push(c - s);
+      }
+      return { cappedGross, net, capped, strokes, skin: new Array(N).fill(false) };
+    });
+
+    // Holes: skins and league points
+    const holePts = P.map(() => new Array(N).fill(0));
+    const skins = [0, 0, 0];
+    const pts = [0, 0, 0];
+    for (let k = 0; k < N; k++) {
+      const w = leaders(per.map(r => r.net[k]), true);
+      if (w.length === 1) { skins[w[0]]++; per[w[0]].skin[k] = true; holePts[w[0]][k] = 1; pts[w[0]] += 1; }
+      else if (w.length === 2) w.forEach(i => { holePts[i][k] = 0.5; pts[i] += 0.5; });
+    }
+
+    // Front, back, total (net)
+    const seg = (a, z) => (N <= a ? null : per.map(r => sum(r.net, a, Math.min(z, N))));
+    const front = seg(0, 9), back = seg(9, 18), total = seg(0, 18);
+    const complete = { front: N >= 9, back: N >= 18, total: N >= 18 };
+    const segPts = { front: [0, 0, 0], back: [0, 0, 0], total: [0, 0, 0] };
+    if (complete.front) segPts.front = segmentPoints(front, 1);
+    if (complete.back) segPts.back = segmentPoints(back, 1);
+    if (complete.total) segPts.total = segmentPoints(total, 2);
+    for (let i = 0; i < 3; i++) pts[i] += segPts.front[i] + segPts.back[i] + segPts.total[i];
+
+    // Money (dollars). Provisional until the segment is complete.
+    const money = { front: [0, 0, 0], back: [0, 0, 0], total: [0, 0, 0], skins: [0, 0, 0], ctp: [0, 0, 0] };
+    if (front) money.front = settle(front, true).map(u => u * o.stake);
+    if (back) money.back = settle(back, true).map(u => u * o.stake);
+    if (total) money.total = settle(total, true).map(u => u * o.stake);
+    if (N > 0) money.skins = settle(skins, false).map(u => u * o.stake);
+    (round.ctp || []).filter(c => c.hole <= N && c.winner != null).forEach(c => {
+      for (let i = 0; i < 3; i++) money.ctp[i] += (i === c.winner ? 2 : -1) * o.ctpStake;
+    });
+    const dollars = [0, 1, 2].map(i =>
+      money.front[i] + money.back[i] + money.total[i] + money.skins[i] + money.ctp[i]);
+
+    // Over par for the handicap formula: capped gross minus course par (full rounds only)
+    const overPar = N === 18
+      ? per.map(r => sum(r.cappedGross, 0, 18) - sum(H.map(h => h.par), 0, 18))
+      : null;
+
+    return {
+      holesPlayed: N, complete, per, holePts, skins, pts, segPts,
+      front, back, total, leaders: { front: front ? leaders(front, true) : [], back: back ? leaders(back, true) : [], total: total ? leaders(total, true) : [] },
+      money, dollars, overPar,
+    };
+  }
+
+  // Handicap for the NEXT round. history = [startingHandicap, round1OverPar, round2OverPar, ...]
+  // Average of the last three entries, rounded to the nearest whole number (halves round up).
+  function nextHandicap(history) {
+    const last = history.slice(-3);
+    return Math.round(last.reduce((a, b) => a + b, 0) / last.length);
+  }
+
+
+  // ---------------- Season state, carried from round to round ----------------
+  // A "season state" holds each player's running totals. The state at the END of one round's card
+  // is the state at the START of the next round's card.
+
+  function newSeason(names, startHandicaps, label) {
+    return {
+      season: label || '',
+      roundsPlayed: 0,
+      players: names.map((name, i) => ({
+        name, hcp: startHandicaps[i], hcpHistory: [startHandicaps[i]],
+        points: 0, dollars: 0, skins: 0, ctpWins: 0,
+        frontWins: 0, backWins: 0, totalWins: 0,   // tallies: win = 1, 2-way tie = 1/2 each, 3-way tie = 1/3 each
+        birdies: 0, eagles: 0, bestGross: null,    // gross after the net double bogey cap
+      })),
+    };
+  }
+
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const round2 = x => Math.round(x * 100) / 100;
+
+  /**
+   * Play a round on top of a season state.
+   * round = { holes, gross: [[..],[..],[..]] (same player order as state), ctp: [{hole, winner}] }
+   * Handicaps come from the state, so nobody has to type them in.
+   * opts.partial = true lets a round in progress produce a projected "after" (nothing final is counted).
+   * Returns { result, before, after }.
+   */
+  function playRound(state, round, opts) {
+    const o = Object.assign({ stake: 1, ctpStake: 0.25, maxOver: 2, partial: false }, opts || {});
+    const players = state.players.map((p, i) => ({ name: p.name, hcp: p.hcp, gross: round.gross[i] }));
+    const result = scoreRound({ holes: round.holes, players, ctp: round.ctp || [] }, o);
+    const full = result.holesPlayed === 18;
+    if (!full && !o.partial) throw new Error('A round needs all 18 holes before it rolls into the season.');
+
+    const after = clone(state);
+    if (full) after.roundsPlayed += 1;
+    // leaders() is empty when all three tie, so an empty list on a finished segment means a 3-way tie.
+    const share = (w, i) => (w.length === 0 ? 1 / 3 : w.includes(i) ? 1 / w.length : 0);
+    const sixths = x => Math.round(x * 6) / 6;   // keeps thirds and halves exact when added up
+    after.players.forEach((p, i) => {
+      const q = result.per[i];
+      p.points = round2(p.points + result.pts[i]);
+      p.dollars = round2(p.dollars + result.dollars[i]);
+      p.skins += result.skins[i];
+      p.ctpWins += (round.ctp || []).filter(c => c.hole <= result.holesPlayed && c.winner === i).length;
+      // Tallies only (not money, not league points): a win is 1, a 2-way tie is 1/2 each, a 3-way tie is 1/3 each.
+      if (result.complete.front) p.frontWins = sixths(p.frontWins + share(result.leaders.front, i));
+      if (result.complete.back) p.backWins = sixths(p.backWins + share(result.leaders.back, i));
+      if (result.complete.total) p.totalWins = sixths(p.totalWins + share(result.leaders.total, i));
+      q.cappedGross.forEach((g, k) => {
+        const d = g - round.holes[k].par;
+        if (d <= -2) p.eagles++; else if (d === -1) p.birdies++;
+      });
+      if (full) {
+        const tg = sum(q.cappedGross, 0, 18);
+        p.bestGross = p.bestGross == null ? tg : Math.min(p.bestGross, tg);
+        p.hcpHistory.push(result.overPar[i]);
+        p.hcp = nextHandicap(p.hcpHistory);
+      }
+    });
+    return { result, before: state, after };
+  }
+
+  // The file you save after a round. It carries everything: how the season stood before,
+  // the scores, the result, and how the season stands after. Load it to start the next round.
+  function buildCard(round, out) {
+    const r = out.result;
+    return {
+      format: 'sim-league-card', version: 1,
+      season: out.before.season, roundNumber: out.before.roundsPlayed + 1,
+      date: round.date || null, course: round.course || null, tee: round.tee || null, matchId: round.matchId || null,
+      holes: round.holes, gross: round.gross, ctp: round.ctp || [],
+      before: out.before,
+      result: {
+        net: r.per.map(x => x.net), cappedGross: r.per.map(x => x.cappedGross),
+        front: r.front, back: r.back, total: r.total, skins: r.skins, points: r.pts,
+        money: r.money, dollars: r.dollars, overPar: r.overPar,
+      },
+      after: out.after,
+    };
+  }
+
+  function stateFromCard(card) {
+    if (!card || card.format !== 'sim-league-card' || !card.after || !Array.isArray(card.after.players))
+      throw new Error('That file is not a Sim League round card.');
+    return clone(card.after);
+  }
+
+  const api = { strokesOnHole, capGross, settle, leaders, scoreRound, nextHandicap, newSeason, playRound, buildCard, stateFromCard };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ScorecardEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+'use strict';
+const E = window.ScorecardEngine;
+const OPTS = { stake: 1, ctpStake: 0.25, maxOver: 2 };
+const HOST = '127.0.0.1', PORT = 9770, CLIENT_NAME = 'Sim League Scorecard';
+const K = { season: 'simleague.season', match: 'simleague.match', cards: 'simleague.cards', token: 'ppaccessory_token', theme: 'simleague.theme' };
+const lsGet = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+let TEST = false;   // set by Replay a log: nothing is saved and nothing counts toward the season
+const lsSet = (k, v) => { if (TEST && k !== K.token && k !== K.theme) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+const clone = o => JSON.parse(JSON.stringify(o));
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------------- State ----------------
+   STATE  = the season as it stands now (after the last saved round).
+   MATCH  = the Pureplay round being played, saved after every change so a restart resumes it.
+   PLAYERS= who Pureplay says is in the round, by Pureplay player id. */
+let STATE = lsGet(K.season);
+let MATCH = lsGet(K.match);
+let PLAYERS = (MATCH && MATCH.players) || {};
+// The log for Save log. Kept on disk as it arrives, so closing the window does not lose it.
+// Only messages that matter for scoring are kept, and club bags are trimmed, so it stays small.
+const KEEP = /^(hello|pairing\.pending|paired|response)$/;
+const KEEP_EV = /^(state\.snapshot|context\.invalidated|session\.mode_changed|match\.|hole\.|player\.(joined|left|changed)|shot\.(initialized|completed|cancelled|replayed)|score\.updated|wagers\.updated|ruling\.)/;
+let REC = lsGet('simleague.log') || [];
+let recTimer = null;
+function record(m) {
+  if (!(KEEP.test(m.type) || (m.type === 'event' && KEEP_EV.test(m.event || '')))) return;
+  const c = JSON.parse(JSON.stringify(m));
+  if (c.data) { delete c.data.bag; (c.data.players || []).forEach(p => { delete p.bag; }); if (c.data.token) c.data.token = '(hidden)'; }
+  REC.push({ received: new Date().toISOString(), msg: c });
+  if (REC.length > 6000) REC = REC.slice(-6000);
+  clearTimeout(recTimer); recTimer = setTimeout(() => { if (!TEST) { try { localStorage.setItem('simleague.log', JSON.stringify(REC)); } catch (e) { REC = REC.slice(-1500); } } }, 500);
+}
+
+function newMatch(matchId, courseName) {
+  return { matchId, courseName: courseName || '', holes: [], players: PLAYERS, raw: {},
+    teeShots: {}, base: STATE ? clone(STATE) : null, done: false, abandoned: false, started: new Date().toISOString() };
+}
+let saveTimer = null;
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (MATCH) { MATCH.players = PLAYERS; lsSet(K.match, MATCH); } }, 150); }
+
+/* -------- Who is who: Pureplay "John Moote" matches league "John" -------- */
+const first = s => String(s || '').trim().split(/\s+/)[0].toLowerCase();
+function seasonIndex(pid) {
+  const base = (MATCH && MATCH.base) || STATE; const p = PLAYERS[pid];
+  if (!base || !p) return -1;
+  const full = String(p.name || '').trim().toLowerCase();
+  let i = base.players.findIndex(s => s.name.trim().toLowerCase() === full);
+  if (i < 0) i = base.players.findIndex(s => first(s.name) === first(p.name));
+  return i;
+}
+function unmatched() { return Object.keys(PLAYERS).filter(pid => seasonIndex(pid) < 0).map(pid => PLAYERS[pid].name); }
+
+/* -------- Course pieces -------- */
+function teeName() {
+  const t = Object.values(PLAYERS).map(p => p.tee).filter(Boolean);
+  if (!t.length) return null;
+  const c = {}; t.forEach(x => c[x] = (c[x] || 0) + 1);
+  return Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+}
+function holeYards(h) {
+  const tee = teeName();
+  if (h.yardages && tee) { const y = h.yardages.find(x => x.tee === tee); if (y) return y.yards; }
+  return h.yards != null ? h.yards : '';
+}
+function setHole(n, par, si, extra) {
+  if (!MATCH) return;
+  const h = MATCH.holes[n - 1] || (MATCH.holes[n - 1] = { number: n });
+  if (par != null) h.par = par; if (si != null) h.idx = si;
+  Object.assign(h, extra || {});
+}
+
+/* -------- Closest to the pin: tee shot on a par 3, must finish on the green, no handicap -------- */
+const M_TO_FT = 3.28084;
+const fmtDist = m => { if (m <= 0.01) return 'in the hole'; const inch = Math.round(m * M_TO_FT * 12); return Math.floor(inch / 12) + "' " + (inch % 12) + '"'; };
+function ctpForHole(n) {
+  const shots = (MATCH.teeShots || {})[n] || {};
+  const cands = Object.keys(shots).map(pid => ({ i: seasonIndex(pid), ...shots[pid] })).filter(s => s.i >= 0 && s.onGreen);
+  if (!cands.length) return { hole: n, winner: null, d: '' };
+  const inch = s => Math.round(s.distM * M_TO_FT * 12);
+  const best = Math.min(...cands.map(inch)), w = cands.filter(s => inch(s) === best);
+  if (w.length > 1) return { hole: n, winner: null, tie: true, d: '' };
+  return { hole: n, winner: w[0].i, d: fmtDist(w[0].distM) };
+}
+
+/* ---------------- Pureplay events ---------------- */
+// Scores are kept under Pureplay's player id and matched to league names only when drawing,
+// so a score that arrives before Setup is done (or before a name is fixed) is never lost.
+function grossFromScore(pid, hole, strokes) {
+  if (!MATCH || hole < 1 || hole > 18 || strokes == null) return;
+  (MATCH.raw[pid] || (MATCH.raw[pid] = []))[hole - 1] = strokes;
+}
+function grossBySeason() {
+  const g = [[], [], []];
+  Object.keys(MATCH.raw || {}).forEach(pid => { const i = seasonIndex(pid); if (i >= 0) g[i] = MATCH.raw[pid].slice(); });
+  return g;
+}
+
+function handle(m, live) {
+  if (m.type === 'event') onEvent(m.event, m.data || {});
+  else if (m.type === 'hello' && live) onHello(m.data || {});
+  else if (m.type === 'pairing.pending' && live) status('Approve "Sim League Scorecard" in Pureplay', 'warn');
+  else if (m.type === 'paired' && live) { lsSet(K.token, m.data.token); status('Connected', 'ok'); send({ type: 'subscribe', id: 'sub-1', data: { snapshot: true } }); }
+  else if (m.type === 'response' && m.ok === false && live) note('Pureplay refused a request: ' + ((m.error && m.error.message) || m.code || 'see log'));
+}
+
+function onEvent(ev, d) {
+  switch (ev) {
+    case 'state.snapshot': onSnapshot(d); break;
+    case 'player.joined': case 'player.changed':
+      PLAYERS[d.playerId] = { name: d.name, tee: d.tee || null, ppHcp: d.handicap }; persist(); break;
+    case 'player.left': delete PLAYERS[d.playerId]; persist(); break;
+    case 'match.started': {
+      if (!MATCH || MATCH.matchId !== d.matchId) {
+        if (MATCH && !MATCH.done && Object.values(MATCH.raw || {}).some(g => g.some(x => x != null))) note('A new round started before the last one finished. The unfinished round was not counted.');
+        MATCH = newMatch(d.matchId, d.courseName);
+      }
+      MATCH.courseName = d.courseName || MATCH.courseName;
+      (d.holes || []).forEach(h => setHole(h.number, h.par, h.strokeIndex, { yardages: h.yardages }));
+      if ((d.playerIds || []).length !== 3) note('League rounds need three players. Pureplay has ' + (d.playerIds || []).length + '.');
+      persist(); break;
+    }
+    case 'hole.started':
+      if (!MATCH && d.matchId) MATCH = newMatch(d.matchId, '');
+      setHole(d.holeNumber, d.par, d.strokeIndex, d.yards != null ? { yards: d.yards } : null); persist(); break;
+    case 'shot.completed': {
+      if (!MATCH) break;
+      const h = MATCH.holes[d.holeNumber - 1];
+      if (h && h.par === 3 && d.strokeNumber === 1) {
+        const t = MATCH.teeShots[d.holeNumber] || (MATCH.teeShots[d.holeNumber] = {});
+        const onGreen = d.outcome === 'Holed' || d.outcome === 'Green' || d.lie === 'Green';
+        t[d.playerId] = { shotId: d.shotId, onGreen, distM: d.outcome === 'Holed' ? 0 : (d.endDistToHoleM == null ? 999 : d.endDistToHoleM), outcome: d.outcome };
+        persist();
+      }
+      break;
+    }
+    case 'shot.replayed': case 'shot.cancelled': {
+      // A mulligan or a dropped shot: forget the old tee shot so CTP uses the shot that counts.
+      if (!MATCH) break; const gone = ev === 'shot.replayed' ? d.replacesShotId : (d.reason === 'discarded' ? d.shotId : null);
+      if (!gone) break;
+      Object.values(MATCH.teeShots).forEach(t => Object.keys(t).forEach(pid => { if (t[pid].shotId === gone) delete t[pid]; }));
+      persist(); break;
+    }
+    case 'score.updated':
+      if (d.final || d.reason === 'hole_completed') { grossFromScore(d.playerId, d.holeNumber, d.holeStrokes); persist(); }
+      break;
+    case 'hole.completed':
+      (d.results || []).forEach(r => grossFromScore(r.playerId, d.holeNumber, r.holeStrokes)); persist(); break;
+    case 'match.ended':
+      if (MATCH && d.reason === 'abandoned' && !MATCH.done) { MATCH.abandoned = true; note('Round abandoned in Pureplay. It will not count.'); persist(); }
+      break;
+  }
+  scheduleRender();
+}
+
+function onSnapshot(d) {
+  const s = d.session || {};
+  (d.players || []).forEach(p => { PLAYERS[p.playerId] = { name: p.name, tee: p.tee || (PLAYERS[p.playerId] || {}).tee || null, ppHcp: p.handicap }; });
+  if (s.matchId) {
+    if (MATCH && MATCH.matchId === s.matchId) note('Picked up the round in progress.');
+    else if (s.matchActive) { MATCH = newMatch(s.matchId, (d.course && (d.course.displayName || d.course.courseName)) || ''); note('Joined a round already under way. Holes played before this window opened may be missing.'); }
+    if (d.hole && d.hole.number) setHole(d.hole.number, d.hole.par, d.hole.strokeIndex, d.hole.yards != null ? { yards: d.hole.yards } : null);
+    readSnapshotScorecard(d.scorecard);
+  }
+  persist(); scheduleRender();
+}
+// The snapshot's scorecard section is not in our copy of the guide yet, so read it only if it looks like hole-by-hole strokes.
+function readSnapshotScorecard(sc) {
+  if (!MATCH || !Array.isArray(sc)) return;
+  sc.forEach(row => {
+    const pid = row.playerId; const holes = row.holes || row.scores || [];
+    if (pid == null || !Array.isArray(holes)) return;
+    holes.forEach((h, k) => {
+      const n = h.holeNumber || h.number || (k + 1), st = h.holeStrokes != null ? h.holeStrokes : h.strokes;
+      const fin = h.final !== false && (h.holedOut || h.conceded || h.final);
+      if (st != null && fin && !((MATCH.raw[pid] || [])[n - 1] != null)) grossFromScore(pid, n, st);
+    });
+  });
+}
+
+/* ---------------- Connection (auto, with reconnect) ---------------- */
+let ws = null, retry = null, backoff = 1000, lastSeq = 0;
+const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+function status(t, c) { const e = $('conn'); e.textContent = t; e.className = 'pill ' + (c || ''); }
+let noteTimer = null;
+function note(t) { $('msg').textContent = t; clearTimeout(noteTimer); noteTimer = setTimeout(() => $('msg').textContent = '', 15000); }
+function onHello(d) { lastSeq = 0; send({ type: 'pair', id: 'pair-1', data: { client: CLIENT_NAME, version: '1.0', token: lsGet(K.token) } }); }
+function connect() {
+  clearTimeout(retry); status('Connecting…', 'warn');
+  try { ws = new WebSocket('ws://' + HOST + ':' + PORT + '/', 'binary'); } catch (e) { status('Cannot connect', 'bad'); return; }
+  ws.binaryType = 'arraybuffer'; const mine = ws;
+  ws.onmessage = e => {
+    const text = typeof e.data === 'string' ? e.data : new TextDecoder('utf-8').decode(e.data);
+    let m; try { m = JSON.parse(text); } catch (x) { return; }
+    record(m); backoff = 1000;
+    if (m.type === 'event' && m.event !== 'state.snapshot') {
+      if (lastSeq && m.seq !== lastSeq + 1) send({ type: 'state.get', id: 'resync-' + m.seq });
+      lastSeq = m.seq;
+    } else if (m.type === 'event') lastSeq = m.seq;
+    handle(m, true);
+  };
+  ws.onclose = ev => {
+    if (mine !== ws) return;
+    if (ev.code === 4401) { lsDel(K.token); status('Approval removed in Pureplay. Reconnecting to ask again…', 'bad'); }
+    else if (ev.code === 4403) { status('Turn on "Ask about new apps" in Pureplay', 'bad'); }
+    const wait = ev.code === 4429 ? 120000 : backoff;
+    if (ev.code !== 4403) status('Waiting for Pureplay… retry in ' + Math.round(wait / 1000) + 's', 'warn');
+    retry = setTimeout(connect, ev.code === 4403 ? 30000 : wait); backoff = Math.min(backoff * 2, 15000);
+  };
+  ws.onerror = () => {};
+}
+
+/* ---------------- Round finished: roll it into the season ---------------- */
+function roundObject() {
+  const H = MATCH.holes.map(h => ({ par: h.par, idx: h.idx }));
+  const ctp = H.map((h, k) => h.par === 3 ? ctpForHole(k + 1) : null).filter(Boolean).map(c => ({ hole: c.hole, winner: c.winner }));
+  return { date: MATCH.started.slice(0, 10), course: MATCH.courseName, tee: teeName(), matchId: MATCH.matchId, holes: H, gross: grossBySeason().map(g => g.slice(0, 18)), ctp };
+}
+function finishRound() {
+  if (!MATCH || MATCH.done || !MATCH.base) return;
+  const round = roundObject();
+  const out = E.playRound(MATCH.base, round, OPTS);
+  const card = E.buildCard(round, out);
+  addCards([card]);
+  STATE = clone(out.after); lsSet(K.season, STATE);
+  MATCH.done = true; MATCH.card = card; persist();
+  downloadCard(card);
+  $('save').classList.add('attn');
+}
+// All round cards kept on this PC (newest copy of each season + round number wins).
+function addCards(list) {
+  const all = lsGet(K.cards) || [];
+  list.forEach(c => {
+    const i = all.findIndex(x => x.season === c.season && x.roundNumber === c.roundNumber);
+    if (i >= 0) all[i] = c; else all.push(c);
+  });
+  all.sort((a, b) => String(a.season).localeCompare(String(b.season)) || a.roundNumber - b.roundNumber);
+  lsSet(K.cards, all.slice(-200));
+  return all;
+}
+function seasonCards() {
+  if (!STATE) return [];
+  return (lsGet(K.cards) || []).filter(c => c.season === STATE.season && c.roundNumber <= STATE.roundsPlayed);
+}
+function downloadCard(card) {
+  if (TEST) { note('Test replay finished. Nothing was saved and the season is unchanged. Close and reopen the page to go back to normal.'); return; }
+  const lab = String(card.season || '').replace(/[^A-Za-z0-9 ._-]/g, '').trim();
+  const name = 'Sim League ' + (lab ? lab + ' ' : '') + 'Round ' + card.roundNumber + ' ' + (card.date || '') + '.json';
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(card, null, 1)], { type: 'application/json' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove(); note('Round ' + card.roundNumber + ' is final. Card saved to Downloads as "' + name + '".'); }
+  catch (e) { note('Round is final. Click Save round card to save it.'); }
+}
+
+/* ---------------- Drawing ---------------- */
+let par = [], yds = [], idx = [], H = [], P = [], CTP = [], N = 0, GROSS = [[], [], []];
+const fmtTP = v => v === 0 ? 'E' : (v > 0 ? '+' : '−') + Math.abs(v);
+const fmt$ = v => v > 0 ? '+$' + v.toFixed(2) : v < 0 ? '−$' + Math.abs(v).toFixed(2) : '$0.00';
+const cls$ = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+const sumr = (a, s, e) => a.slice(s, e).reduce((x, y) => x + (+y || 0), 0);
+function transfers(d) {
+  const a = d.map((v, i) => ({ i, v: Math.round(v * 100) })).filter(x => x.v !== 0), out = [];
+  while (a.length) { a.sort((x, y) => x.v - y.v); const lo = a[0], hi = a[a.length - 1]; if (lo.v >= 0 || hi.v <= 0) break;
+    const amt = Math.min(-lo.v, hi.v); out.push({ from: lo.i, to: hi.i, amt: amt / 100 }); lo.v += amt; hi.v -= amt;
+    for (let j = a.length - 1; j >= 0; j--) if (a[j].v === 0) a.splice(j, 1); }
+  return out;
+}
+const pname = i => `<b style="color:var(--p${i})">${esc(P[i].n)}</b>`;
+
+let rTimer = null;
+function scheduleRender() { cancelAnimationFrame(rTimer); rTimer = requestAnimationFrame(render); }
+
+function render() {
+  const base = (MATCH && MATCH.base) || STATE;
+  if (!base) { document.body.classList.add('waiting'); $('wait').innerHTML = 'No season set up yet<small>Click Setup at the bottom of the screen.</small>'; openSetup(); return; }
+  const holesKnown = MATCH && MATCH.holes.length === 18 && MATCH.holes.every(h => h && h.par && h.idx);
+  if (!MATCH || !holesKnown || MATCH.abandoned) {
+    document.body.classList.add('waiting');
+    $('wait').innerHTML = (MATCH && MATCH.abandoned ? 'Last round was abandoned' : 'Waiting for a round in Pureplay') +
+      '<small>Start an 18-hole round with all three players. The scorecard fills in by itself.' +
+      (MATCH && !holesKnown && !MATCH.abandoned ? ' (This round was joined part way through, so the course will fill in hole by hole.)' : '') + '</small>';
+    $('sub').textContent = (base.season ? base.season + ' season · ' : '') + 'Round ' + (base.roundsPlayed + 1);
+    $('next').innerHTML = ''; $('cards').innerHTML = ''; $('settle').innerHTML = ''; $('ctp').innerHTML = ''; $('tbl').innerHTML = '';
+    renderSeason(E.playRound(base, { holes: [], gross: [[], [], []] }, Object.assign({ partial: true }, OPTS)), 0);
+    return;
+  }
+  document.body.classList.remove('waiting');
+  par = MATCH.holes.map(h => h.par); idx = MATCH.holes.map(h => h.idx); yds = MATCH.holes.map(holeYards);
+  H = par.map((p, i) => ({ par: p, idx: idx[i] }));
+  GROSS = grossBySeason();
+  N = 0; while (N < 18 && GROSS.every(g => g[N] != null)) N++;
+  P = base.players.map((s, i) => ({ n: s.name, h: s.hcp, g: GROSS[i].slice(0, N) }));
+  CTP = par.map((p, k) => p === 3 && k < N ? ctpForHole(k + 1) : null).filter(Boolean);
+  if (N === 18 && !MATCH.done) finishRound();
+  draw(base);
+  const later = GROSS.map(g => g.reduce((m, v, k) => v != null ? k + 1 : m, 0)), lastAny = Math.max(...later);
+  if (N < 18 && lastAny > N + 1) note('Hole ' + (N + 1) + ' is missing a score (the scorecard was closed while it was played). Click the empty Gross box to fill it in.');
+  const um = unmatched();
+  if (um.length) note('Not in the league: ' + um.join(', ') + '. Check names in Setup.');
+}
+
+function draw(base) {
+  const out = E.playRound(base, { holes: H, gross: P.map(p => p.g), ctp: CTP.map(c => ({ hole: c.hole, winner: c.winner })) }, Object.assign({ partial: true }, OPTS));
+  const r = out.result;
+  const mark = (v, p) => { const d = v - p; return d <= -2 ? `<span class="c d">${v}</span>` : d === -1 ? `<span class="c">${v}</span>` : v; };
+  const order = []; for (let i = 0; i < 9; i++) order.push(i); order.push('O'); for (let i = 9; i < 18; i++) order.push(i); order.push('I', 'T');
+  const sumName = { O: 'Out', I: 'In', T: 'Tot' }, range = { O: [0, 9], I: [9, 18], T: [0, 18] };
+  const done = { O: N >= 9, I: N >= 18, T: N >= 18 }, lkey = { O: 'front', I: 'back', T: 'total' };
+  const skLead = (() => { const m = Math.max(...r.skins); return m > 0 ? E.leaders(r.skins, false) : []; })();
+
+  let h = '<colgroup><col style="width:calc(var(--u)*7.2)"><col style="width:calc(var(--u)*5.4)">' + order.map(k => `<col style="width:calc(var(--u)*${typeof k === 'number' ? 2.62 : 3.5})">`).join('') + '</colgroup>';
+  h += '<tr class="hd"><th colspan="2" class="hn" style="text-align:left;padding-left:calc(var(--u)*.8)">Hole</th>';
+  order.forEach(k => { h += typeof k === 'number' ? `<th class="hn ${k === N && N < 18 ? 'cur' : ''}">${k + 1}</th>` : `<th class="hn sum">${sumName[k]}</th>`; }); h += '</tr>';
+  const meta = (cl, lab, arr, tot) => { let t = `<tr class="hd ${cl}"><td colspan="2" class="ml">${lab}</td>`;
+    order.forEach(k => { t += typeof k === 'number' ? `<td>${arr[k]}</td>` : `<td class="sum">${tot(k)}</td>`; }); return t + '</tr>'; };
+  const segSum = arr => k => k === 'O' ? sumr(arr, 0, 9) : k === 'I' ? sumr(arr, 9, 18) : sumr(arr, 0, 18);
+  h += meta('par', 'Par', par, segSum(par));
+  h += meta('yd', 'Yards', yds, k => yds.every(y => y !== '') ? segSum(yds)(k) : '');
+  h += meta('ix', 'Index', idx, () => '');
+
+  P.forEach((p, i) => {
+    const q = r.per[i];
+    const part = (a, s, e) => { const x = a.slice(s, Math.min(e, N)); return x.length ? sumr(x, 0, x.length) : '–'; };
+    let g = `<tr class="g" style="--pc:var(--p${i})"><td class="nm" rowspan="4"><b>${esc(p.n)}</b><span>Handicap ${p.h}</span></td><td class="rl">Gross</td>`;
+    let n = `<tr class="n" style="--pc:var(--p${i})"><td class="rl">Net</td>`;
+    let s = `<tr class="s" style="--pc:var(--p${i})"><td class="rl">Skins</td>`;
+    let t = `<tr class="p" style="--pc:var(--p${i})"><td class="rl">Points</td>`;
+    order.forEach(k => {
+      if (typeof k === 'number') {
+        if (k >= N) {
+          const raw = GROSS[i][k];   // a player who has finished this hole while others are still playing it
+          const x = raw != null ? `<td class="todo fix" data-p="${i}" data-h="${k + 1}" style="opacity:.7">${raw}</td>` : `<td class="todo fix" data-p="${i}" data-h="${k + 1}">·</td>`;
+          g += x; n += '<td class="todo">·</td>'; s += '<td class="todo">·</td>'; t += '<td class="todo">·</td>'; return;
+        }
+        const ctpWin = CTP.some(c => c.hole === k + 1 && c.winner === i);
+        g += `<td class="fix ${q.capped[k] ? 'cap' : ''} ${ctpWin ? 'ctpw' : ''}" data-p="${i}" data-h="${k + 1}">${q.strokes[k] ? `<i class="st">${'•'.repeat(q.strokes[k])}</i>` : ''}${mark(q.cappedGross[k], par[k])}</td>`;
+        n += `<td class="${q.skin[k] ? 'hl' : ''}">${mark(q.net[k], par[k])}</td>`;
+        s += `<td>${q.skin[k] ? 1 : '–'}</td>`;
+        t += `<td>${r.holePts[i][k] || '–'}</td>`;
+      } else {
+        const [a, e] = range[k];
+        const lc = r.leaders[lkey[k]].includes(i) ? (done[k] ? 'fin' : 'hl') : '';
+        const sk = q.skin.slice(a, Math.min(e, N)).filter(Boolean).length;
+        const skc = k === 'T' && skLead.includes(i) ? (done.T ? 'fin' : 'hl') : '';
+        let pv = sumr(r.holePts[i], a, Math.min(e, N));
+        if (k === 'O') pv += r.segPts.front[i]; else if (k === 'I') pv += r.segPts.back[i]; else pv += r.segPts.front[i] + r.segPts.back[i] + r.segPts.total[i];
+        g += `<td class="sum">${part(q.cappedGross, a, e)}</td>`;
+        n += `<td class="sum ${lc}">${part(q.net, a, e)}</td>`;
+        s += `<td class="sum ${skc}">${sk || '–'}</td>`;
+        t += `<td class="sum">${pv || '–'}</td>`;
+      }
+    });
+    h += g + '</tr>' + n + '</tr>' + s + '</tr>' + t + '</tr>';
+  });
+  $('tbl').innerHTML = h;
+
+  const parThru = sumr(par, 0, N);
+  const top = Math.max(...r.dollars), lead = N > 0 && r.dollars.filter(x => x === top).length === 1 ? r.dollars.indexOf(top) : -1;
+  $('cards').innerHTML = P.map((p, i) => {
+    const tp = sumr(r.per[i].net, 0, N) - parThru, d = r.dollars[i];
+    const ctpN = CTP.filter(c => c.winner === i).length;
+    return `<div class="card ${i === lead ? 'lead' : ''}" style="--pc:var(--p${i})">
+      <div class="top"><h2>${esc(p.n)}</h2>${i === lead ? `<span class="tag">${N === 18 ? 'Winner' : 'Leading'}</span>` : ''}</div>
+      <div class="nums"><div><div class="big">${N ? fmtTP(tp) : '–'}</div><div class="cap2">net to par</div></div>
+        <div style="text-align:right"><div class="big ${cls$(d)}">${N ? fmt$(d) : '$0.00'}</div><div class="cap2">today</div></div></div>
+      <div class="det">Skins <b>${r.skins[i]}</b> · CTP <b>${ctpN}</b> · League points <b>${r.pts[i]}</b></div></div>`;
+  }).join('');
+
+  const tr = transfers(r.dollars);
+  $('settle').innerHTML = `<h3>Settle up</h3><div class="w">${N === 18 ? 'Final' : 'If the round ended now'}</div>` +
+    (tr.length ? tr.map(x => `<div class="l">${pname(x.from)} pays ${pname(x.to)} $${x.amt.toFixed(2)}</div>`).join('') : '<div class="l">All square</div>');
+
+  $('ctp').innerHTML = '<span class="t">Closest to the pin</span>' + (CTP.length ? CTP.map(c => c.winner === null
+    ? `<span class="chip none">#${c.hole} ${c.tie ? 'tie, no winner' : 'no one on the green'}</span>`
+    : `<span class="chip">#${c.hole} ${esc(P[c.winner].n)} ${c.d}</span>`).join('') : '<span class="t">no par 3 played yet</span>');
+
+  $('sub').textContent = (base.season ? base.season + ' season · ' : '') + 'Round ' + (base.roundsPlayed + 1) + ' · ' + (MATCH.courseName || 'Course') + (teeName() ? ' · ' + teeName() + ' tees' : '') + ' · ' + (N === 0 ? 'not started' : N === 18 ? 'final' : 'through hole ' + N);
+  $('next').innerHTML = N < 18 ? `<small>Up next</small>Hole ${N + 1} · Par ${par[N]}${yds[N] !== '' ? ' · ' + yds[N] + ' yds' : ''}` : '<small>Round</small>Complete';
+  renderSeason(out, N);
+}
+
+const fmtW = v => { const t = Math.round(v * 6), w = Math.floor(t / 6), g = ['', '⅙', '⅓', '½', '⅔', '⅚'][t % 6]; return (w || !g ? String(w) : '') + g; };
+const fmtN = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+function renderSeason(out, n) {
+  const B = out.before.players, A = out.after.players, R = out.result, fin = n === 18;
+  const names = B.map(p => p.name);
+  const th = `<tr><th class="sl"></th>${names.map((nm, i) => `<th style="color:var(--p${i})">${esc(nm)}</th>`).join('')}</tr>`;
+  const row = (lab, vals, cl) => `<tr class="${cl || ''}"><td class="sl">${lab}</td>${vals.join('')}</tr>`;
+  const grp = lab => `<tr class="grp"><td colspan="4">${lab}</td></tr>`;
+  const plain = a => a.map(v => `<td>${v}</td>`);
+  const uniqTop = arr => { const m = Math.max(...arr); return arr.map(v => v === m && arr.filter(x => x === m).length === 1); };
+  const top = (arr, fmt) => { const u = uniqTop(arr); return arr.map((v, i) => `<td class="${u[i] ? 'hl' : ''}">${fmt(v)}</td>`); };
+  const money = a => a.map(v => `<td class="${cls$(v)}">${fmt$(v)}</td>`);
+  const moneyTop = a => { const u = uniqTop(a); return a.map((v, i) => `<td class="${cls$(v)} ${u[i] ? 'hl' : ''}">${fmt$(v)}</td>`); };
+  const now = fin ? 'This round' : 'This round so far';
+  const left = th + grp('Handicap') + row('This round', plain(B.map(p => p.hcp))) + row('Next round', plain(A.map(p => fin ? p.hcp : '–'))) +
+    grp('League points') + row('Before this round', plain(B.map(p => fmtN(p.points)))) + row(now, plain(R.pts.map(fmtN))) + row('After', top(A.map(p => p.points), fmtN), 'aft') +
+    grp('Money (net)') + row('Before this round', money(B.map(p => p.dollars))) + row(now, money(R.dollars)) + row('After', moneyTop(A.map(p => p.dollars)), 'aft');
+  const right = th + row('Skins won', plain(A.map(p => p.skins))) + row('Closest to the pin', plain(A.map(p => p.ctpWins))) +
+    row('Front 9 wins', plain(A.map(p => fmtW(p.frontWins)))) + row('Back 9 wins', plain(A.map(p => fmtW(p.backWins)))) + row('Total wins', plain(A.map(p => fmtW(p.totalWins)))) +
+    row('Birdies', plain(A.map(p => p.birdies))) + row('Eagles', plain(A.map(p => p.eagles))) + row('Best gross', plain(A.map(p => p.bestGross == null ? '–' : p.bestGross)));
+  const pts = A.map(p => p.points), mx = Math.max(...pts), ld = A.filter(p => p.points === mx), sorted = [...pts].sort((a, b) => b - a);
+  const banner = ld.length === 3 ? 'League points are level' : ld.length === 2 ? `${ld.map(x => esc(x.name)).join(' and ')} are tied for the lead` : `${esc(ld[0].name)} leads the league by ${fmtN(sorted[0] - sorted[1])} points`;
+  $('seas').innerHTML = `<div class="lead-banner"><b>${banner}</b><span>Points leader collects $20 from each of the others at season close, March 31</span></div>
+    <div class="sbox"><table class="sx"><colgroup><col style="width:34%"><col><col><col></colgroup>${left}</table></div>
+    <div class="sbox"><h4>Season totals, including this round</h4><table class="sx"><colgroup><col style="width:40%"><col><col><col></colgroup>${right}</table><div class="snote" style="margin-top:calc(var(--u)*.6)">Wins are tallies only: a win counts 1, a two-way tie counts &frac12; each, a three-way tie counts &#8531; each.</div></div>
+    ${fin ? '' : '<div class="snote">Projected from the round so far. Handicaps, best gross and the front, back and total wins update when the round is finished.</div>'}`;
+}
+
+/* ---------------- Setup, cards, logs ---------------- */
+function openSetup() {
+  const m = $('setup'); if (!m.hidden) return; m.hidden = false;
+  const s = STATE;
+  $('setupNow').textContent = s ? `Current season ${s.season || ''}: ${s.roundsPlayed} round${s.roundsPlayed === 1 ? '' : 's'} played. Handicaps for the next round: ` + s.players.map(p => p.name + ' ' + p.hcp).join(', ') + '.' : 'No season set up on this computer yet.';
+  const pp = Object.values(PLAYERS).map(p => p.name); if (pp.length) $('setupNow').textContent += ' Pureplay players right now: ' + pp.join(', ') + '.';
+  $('setupErr').textContent = '';
+}
+$('setupBtn').onclick = openSetup;
+$('setupClose').onclick = () => { $('setup').hidden = true; };
+$('setupLoad').onclick = () => $('file').click();
+$('setupStart').onclick = () => {
+  const names = [0, 1, 2].map(i => $('sN' + i).value.trim()), h = [0, 1, 2].map(i => $('sH' + i).value.trim());
+  if (names.some(n => !n)) { $('setupErr').textContent = 'Enter all three names.'; return; }
+  if (h.some(x => x === '' || !(+x >= 0) || !Number.isInteger(+x))) { $('setupErr').textContent = 'Enter a whole-number starting handicap for each player.'; return; }
+  if (STATE && STATE.roundsPlayed > 0 && !window.confirm('This replaces the current season (' + STATE.roundsPlayed + ' rounds). Your saved round cards are not deleted. Start a new season?')) return;
+  STATE = E.newSeason(names, h.map(Number), $('sLabel').value.trim()); lsSet(K.season, STATE);
+  if (MATCH && !MATCH.done) { MATCH.base = clone(STATE); persist(); }
+  $('setup').hidden = true; note('New season started.'); scheduleRender();
+};
+$('load').onclick = () => $('file').click();
+$('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const card = JSON.parse(rd.result), next = E.stateFromCard(card);
+      if (MATCH && MATCH.done && MATCH.card && card.matchId && MATCH.card.matchId === card.matchId) { note('That is this round’s own card. Nothing changed.'); return; }
+      addCards([card]);
+      STATE = next; lsSet(K.season, STATE);
+      if (MATCH && !MATCH.done) { MATCH.base = clone(STATE); persist(); }
+      $('setup').hidden = true; note('Loaded Round ' + card.roundNumber + ' card. Next up: Round ' + (STATE.roundsPlayed + 1) + '.'); scheduleRender();
+    } catch (err) { note(err.message); $('setupErr').textContent = err.message; }
+  };
+  rd.readAsText(f); e.target.value = '';
+};
+$('save').onclick = () => {
+  if (MATCH && MATCH.done && MATCH.card) { downloadCard(MATCH.card); $('save').classList.remove('attn'); }
+  else note('The round card saves itself when hole 18 is finished.');
+};
+$('saveLog').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([REC.map(x => JSON.stringify(x)).join('\n') + '\n'], { type: 'application/x-ndjson' }));
+  a.download = 'pureplay-log-' + new Date().toISOString().replace(/[:.]/g, '-') + '.jsonl'; document.body.appendChild(a); a.click(); a.remove();
+  note('Log saved to Downloads (' + REC.length + ' messages).');
+};
+// Replay a saved log through the scorecard, to test without hitting balls.
+$('replay').onclick = () => $('replayFile').click();
+$('replayFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => {
+    TEST = true; document.body.classList.add('test'); clearTimeout(retry); if (ws) { ws.onclose = null; ws.close(); } status('TEST REPLAY \u00b7 not saved', 'warn');
+    if (STATE) STATE = clone(STATE); MATCH = null; PLAYERS = {};
+    let n = 0; rd.result.split('\n').forEach(l => { if (!l.trim()) return; try { const o = JSON.parse(l); handle(o.msg || o, false); n++; } catch (x) {} });
+    if (!STATE || unmatched().length) {   // no season here, or names differ: use a throwaway season named after the log's players
+      const names = Object.values(PLAYERS).map(p => { const f = String(p.name).trim().split(/\s+/)[0]; return f.charAt(0).toUpperCase() + f.slice(1); }).slice(0, 3);
+      while (names.length < 3) names.push('Player ' + (names.length + 1));
+      STATE = E.newSeason(names, [0, 0, 0], 'Test'); if (MATCH) MATCH.base = clone(STATE);
+    }
+    $('setup').hidden = true; note('Test replay of ' + n + ' messages from ' + f.name + '. Nothing is saved.'); scheduleRender();
+  };
+  rd.readAsText(f); e.target.value = '';
+};
+$('sv').onclick = () => document.body.classList.toggle('sv');
+/* ---------- League website: one self-contained page the guys can open on any phone ---------- */
+const SITE_TEMPLATE = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex, nofollow\">\n<title>Sim League<\/title>\n<style>\n:root{--bg:#0b1220;--panel:#131d30;--panel2:#1a2740;--ink:#f1f4f8;--mute:#8fa0b8;--line:#2a3a56;--neg:#ff7b6b;--pos:#4fd69c;--hl:#e8c04f;--fin:#3dbd7d;--ctp:#5aa7ff;--p0:#ff9f5a;--p1:#b79dff;--p2:#ff7fb0;color-scheme:dark}\n@media (prefers-color-scheme:light){:root{--bg:#eef1f6;--panel:#fff;--panel2:#e6ebf3;--ink:#101a2b;--mute:#5a6a82;--line:#cdd6e3;--neg:#c0392b;--pos:#12794f;--hl:#f2cf6b;--fin:#7bd6a4;--ctp:#a9cdfb;--p0:#c9631a;--p1:#6a46d6;--p2:#c2386f;color-scheme:light}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 \"Segoe UI\",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;padding:16px;padding-bottom:40px}\nmain{max-width:980px;margin:0 auto}\nh1{margin:0;font-size:28px}\n.sub{color:var(--mute);font-size:14px;margin:2px 0 14px}\nh2{font-size:19px;margin:22px 0 8px}\n.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}\n.lead{font-size:20px;font-weight:700}\n.note{color:var(--mute);font-size:13px;margin-top:4px}\n.stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}\n.pc{border-left:5px solid var(--c);background:var(--panel2);border-radius:10px;padding:8px 10px;min-width:0}\n.pc b{display:block;color:var(--c);font-size:18px}\n.pc .big{font-size:24px;font-weight:700}\n.pc .s{font-size:13px;color:var(--mute)}\n.pc .mv{font-size:17px;font-weight:700;white-space:nowrap}\n.r .pl{white-space:nowrap}\ntable{border-collapse:collapse;width:100%}\ntd,th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}\ntd:first-child,th:first-child{text-align:left;color:var(--mute);font-weight:400;white-space:normal}\nth{font-weight:700}\n.pos{color:var(--pos)}.neg{color:var(--neg)}\n.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}\ndetails{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}\nsummary{cursor:pointer;padding:12px 14px;list-style:none}\nsummary::-webkit-details-marker{display:none}\nsummary .t{font-weight:700;font-size:17px}\nsummary .m{color:var(--mute);font-size:13px}\nsummary .r{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:14px}\ndetails[open] summary{border-bottom:1px solid var(--line)}\n.in{padding:10px 14px 14px}\n.card td,.card th{text-align:center;padding:5px 4px;font-size:14px;min-width:26px}\n.card td.l,.card th.l{text-align:left;padding-left:6px;min-width:60px;position:sticky;left:0;background:var(--panel);z-index:1}\n.card tr.hd td,.card tr.hd th{background:var(--panel2);color:var(--mute);font-size:12px}\n.card tr.hd th{color:var(--ink);font-size:13px}\n.card tr.hd td.l,.card tr.hd th.l{background:var(--panel2)}\n.card td.sum,.card th.sum{font-weight:700;border-left:1px solid var(--line)}\n.card tr.net td{font-weight:700}\n.card tr.pn td{border-top:2px solid var(--line)}\n.hl{background:var(--hl);color:#1b1404}.fin{background:var(--fin);color:#04170d}.ctpw{background:var(--ctp);color:#04122b}.cap{color:var(--neg);font-weight:700}\n.c{display:inline-block;min-width:1.6em;line-height:1.45em;border:1.5px solid currentColor;border-radius:50%}\n.c.d{outline:1.5px solid currentColor;outline-offset:1.5px}\n.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}\n.chip{padding:3px 10px;border-radius:99px;background:var(--ctp);color:#04122b;font-size:13px;font-weight:600}\n.chip.none{background:var(--panel2);color:var(--mute)}\n.settle{font-weight:600;margin:6px 0}\n.legend{color:var(--mute);font-size:12px;margin-top:8px}\n@media (max-width:560px){body{padding:10px}h1{font-size:24px}.pc .big{font-size:19px}.pc b{font-size:16px}td,th{padding:5px 4px;font-size:14px}}\n<\/style>\n<\/head>\n<body>\n<main id=\"app\"><h1>Sim League<\/h1><p class=\"sub\">Loading\u2026<\/p><\/main>\n<script id=\"league-data\" type=\"application/json\">/*__DATA__*/<\/script>\n<script>\n(function () {\n  'use strict';\n  var D; try { D = JSON.parse(document.getElementById('league-data').textContent); } catch (e) { D = null; }\n  var app = document.getElementById('app');\n  if (!D || !D.cards || !D.cards.length) { app.innerHTML = '<h1>Sim League<\/h1><p class=\"sub\">No rounds yet.<\/p>'; return; }\n  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]; }); };\n  var money = function (v) { v = Math.round(v * 100) / 100; return v > 0 ? '+$' + v.toFixed(2) : v < 0 ? '\u2212$' + Math.abs(v).toFixed(2) : '$0.00'; };\n  var mc = function (v) { return v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : ''; };\n  var num = function (v) { return Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1); };\n  var frac = function (v) { var t = Math.round(v * 6), w = Math.floor(t / 6), g = ['', '\u2159', '\u2153', '\u00bd', '\u2154', '\u215a'][t % 6]; return (w || !g ? String(w) : '') + g; };\n  var sum = function (a, s, e) { var t = 0; for (var i = s; i < e; i++) t += a[i] || 0; return t; };\n  var fmtDate = function (d) { if (!d) return ''; var p = d.split('-'); var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1] - 1]; return mo + ' ' + (+p[2]) + ', ' + p[0]; };\n  var cards = D.cards.slice().sort(function (a, b) { return a.roundNumber - b.roundNumber; });\n  var last = cards[cards.length - 1], S = last.after, names = S.players.map(function (p) { return p.name; });\n  var col = function (i) { return 'var(--p' + i + ')'; };\n  var nm = function (i) { return '<b style=\"color:' + col(i) + '\">' + esc(names[i]) + '<\/b>'; };\n\n  function transfers(d) {\n    var a = d.map(function (v, i) { return { i: i, v: Math.round(v * 100) }; }).filter(function (x) { return x.v !== 0; }), out = [];\n    while (a.length) { a.sort(function (x, y) { return x.v - y.v; }); var lo = a[0], hi = a[a.length - 1]; if (lo.v >= 0 || hi.v <= 0) break;\n      var amt = Math.min(-lo.v, hi.v); out.push({ from: lo.i, to: hi.i, amt: amt / 100 }); lo.v += amt; hi.v -= amt;\n      for (var j = a.length - 1; j >= 0; j--) if (a[j].v === 0) a.splice(j, 1); }\n    return out;\n  }\n\n  var h = '<h1>Sim League<\/h1><p class=\"sub\">' + esc(S.season ? S.season + ' season' : '') + ' \u00b7 ' + S.roundsPlayed + ' round' + (S.roundsPlayed === 1 ? '' : 's') + ' played \u00b7 updated ' + esc(fmtDate(D.updated)) + '<\/p>';\n\n  // Standings\n  var pts = S.players.map(function (p) { return p.points; }), mx = Math.max.apply(null, pts), ld = [];\n  pts.forEach(function (v, i) { if (v === mx) ld.push(i); });\n  var srt = pts.slice().sort(function (a, b) { return b - a; });\n  var banner = ld.length === 3 ? 'League points are level' : ld.length === 2 ? names[ld[0]] + ' and ' + names[ld[1]] + ' are tied for the lead' : names[ld[0]] + ' leads by ' + num(srt[0] - srt[1]) + ' point' + (srt[0] - srt[1] === 1 ? '' : 's');\n  h += '<div class=\"box\"><div class=\"lead\">' + esc(banner) + '<\/div><div class=\"note\">Points leader collects $20 from each of the others at season close, March 31.<\/div><div class=\"stand\">';\n  S.players.forEach(function (p, i) {\n    h += '<div class=\"pc\" style=\"--c:' + col(i) + '\"><b>' + esc(p.name) + '<\/b><div class=\"big\">' + num(p.points) + ' pts<\/div><div class=\"mv ' + mc(p.dollars) + '\">' + money(p.dollars) + '<\/div><div class=\"s\">Handicap next ' + p.hcp + '<\/div><\/div>';\n  });\n  h += '<\/div><\/div>';\n\n  // Season stats\n  var th = '<tr><th><\/th>' + names.map(function (n, i) { return '<th style=\"color:' + col(i) + '\">' + esc(n) + '<\/th>'; }).join('') + '<\/tr>';\n  var row = function (lab, f) { return '<tr><td>' + lab + '<\/td>' + S.players.map(function (p, i) { return '<td>' + f(p, i) + '<\/td>'; }).join('') + '<\/tr>'; };\n  var avg = function (i) { var t = 0; cards.forEach(function (c) { t += sum(c.result.cappedGross[i], 0, 18); }); return (t / cards.length).toFixed(1); };\n  h += '<h2>Season stats<\/h2><div class=\"box scroll\"><table>' + th +\n    row('League points', function (p) { return num(p.points); }) +\n    row('Money', function (p) { return '<span class=\"' + mc(p.dollars) + '\">' + money(p.dollars) + '<\/span>'; }) +\n    row('Handicap next round', function (p) { return p.hcp; }) +\n    row('Skins', function (p) { return p.skins; }) +\n    row('Closest to the pin', function (p) { return p.ctpWins; }) +\n    row('Front 9 wins', function (p) { return frac(p.frontWins); }) +\n    row('Back 9 wins', function (p) { return frac(p.backWins); }) +\n    row('Total wins', function (p) { return frac(p.totalWins); }) +\n    row('Birdies', function (p) { return p.birdies; }) +\n    row('Eagles', function (p) { return p.eagles; }) +\n    row('Best gross', function (p) { return p.bestGross == null ? '\u2013' : p.bestGross; }) +\n    row('Average gross', function (p, i) { return avg(i); }) +\n    '<\/table><div class=\"note\">Gross scores are after the net double bogey cap. Wins: a win counts 1, a two-way tie \u00bd each, a three-way tie \u2153 each.<\/div><\/div>';\n\n  // Points and money by round\n  h += '<h2>Round by round<\/h2><div class=\"box scroll\"><table><tr><th>Round<\/th>' + names.map(function (n, i) { return '<th style=\"color:' + col(i) + '\">' + esc(n) + '<\/th>'; }).join('') + '<\/tr>';\n  cards.slice().reverse().forEach(function (c) {\n    h += '<tr><td>' + c.roundNumber + ' \u00b7 ' + esc(fmtDate(c.date)) + '<\/td>' + c.result.dollars.map(function (v, i) { return '<td><span class=\"' + mc(v) + '\">' + money(v) + '<\/span><br><span class=\"note\">' + num(c.result.points[i]) + ' pts<\/span><\/td>'; }).join('') + '<\/tr>';\n  });\n  h += '<\/table><\/div>';\n\n  // Every round's card\n  h += '<h2>Round cards<\/h2>';\n  cards.slice().reverse().forEach(function (c, ci) {\n    var r = c.result, par = c.holes.map(function (x) { return x.par; }), B = c.before.players;\n    var win = function (arr) { var m = Math.min.apply(null, arr), w = []; arr.forEach(function (v, i) { if (v === m) w.push(i); }); return w.length === 3 ? [] : w; };\n    var tw = win(r.total);\n    h += '<details' + (ci === 0 ? ' open' : '') + '><summary><div class=\"t\">Round ' + c.roundNumber + ' \u00b7 ' + esc(fmtDate(c.date)) + '<\/div><div class=\"m\">' + esc(c.course || '') + (c.tee ? ' \u00b7 ' + esc(c.tee) + ' tees' : '') + '<\/div><div class=\"r\">' +\n      names.map(function (n, i) { return '<span class=\"pl\">' + nm(i) + ' ' + sum(r.cappedGross[i], 0, 18) + ' / ' + r.total[i] + ' net <span class=\"' + mc(r.dollars[i]) + '\">' + money(r.dollars[i]) + '<\/span>' + (tw.length === 1 && tw[0] === i ? ' \u2605' : '') + '<\/span>'; }).join('') + '<\/div><\/summary><div class=\"in\">';\n    var tr = transfers(r.dollars);\n    h += tr.length ? tr.map(function (x) { return '<div class=\"settle\">' + nm(x.from) + ' paid ' + nm(x.to) + ' $' + x.amt.toFixed(2) + '<\/div>'; }).join('') : '<div class=\"settle\">All square<\/div>';\n    // skins by hole from net scores\n    var skin = []; for (var k = 0; k < 18; k++) { var col3 = r.net.map(function (n) { return n[k]; }), m = Math.min.apply(null, col3), w = []; col3.forEach(function (v, i) { if (v === m) w.push(i); }); skin.push(w.length === 1 ? w[0] : -1); }\n    var ctpW = {}; (c.ctp || []).forEach(function (x) { if (x.winner != null) ctpW[x.hole] = x.winner; });\n    var order = []; for (var a = 0; a < 9; a++) order.push(a); order.push('O'); for (a = 9; a < 18; a++) order.push(a); order.push('I', 'T');\n    var lead = { O: win(r.front), I: win(r.back), T: tw };\n    var mark = function (v, p) { var d = v - p; return d <= -2 ? '<span class=\"c d\">' + v + '<\/span>' : d === -1 ? '<span class=\"c\">' + v + '<\/span>' : v; };\n    var t = '<div class=\"scroll\"><table class=\"card\"><tr class=\"hd\"><th class=\"l\">Hole<\/th>' + order.map(function (k) { return typeof k === 'number' ? '<th>' + (k + 1) + '<\/th>' : '<th class=\"sum\">' + { O: 'Out', I: 'In', T: 'Tot' }[k] + '<\/th>'; }).join('') + '<\/tr>';\n    t += '<tr class=\"hd\"><td class=\"l\">Par<\/td>' + order.map(function (k) { return typeof k === 'number' ? '<td>' + par[k] + '<\/td>' : '<td class=\"sum\">' + (k === 'O' ? sum(par, 0, 9) : k === 'I' ? sum(par, 9, 18) : sum(par, 0, 18)) + '<\/td>'; }).join('') + '<\/tr>';\n    names.forEach(function (n, i) {\n      var g = r.cappedGross[i], ne = r.net[i], raw = c.gross[i];\n      t += '<tr class=\"pn\"><td class=\"l\" style=\"color:' + col(i) + ';font-weight:700\">' + esc(n) + ' <span class=\"note\">(' + B[i].hcp + ')<\/span><\/td>' + order.map(function (k) {\n        if (typeof k === 'number') return '<td class=\"' + (raw[k] > g[k] ? 'cap ' : '') + (ctpW[k + 1] === i ? 'ctpw' : '') + '\">' + mark(g[k], par[k]) + '<\/td>';\n        return '<td class=\"sum\">' + (k === 'O' ? sum(g, 0, 9) : k === 'I' ? sum(g, 9, 18) : sum(g, 0, 18)) + '<\/td>';\n      }).join('') + '<\/tr>';\n      t += '<tr class=\"net\"><td class=\"l\">Net<\/td>' + order.map(function (k) {\n        if (typeof k === 'number') return '<td class=\"' + (skin[k] === i ? 'hl' : '') + '\">' + mark(ne[k], par[k]) + '<\/td>';\n        var v = k === 'O' ? r.front[i] : k === 'I' ? r.back[i] : r.total[i];\n        return '<td class=\"sum ' + (lead[k].indexOf(i) >= 0 ? 'fin' : '') + '\">' + v + '<\/td>';\n      }).join('') + '<\/tr>';\n    });\n    t += '<\/table><\/div>';\n    h += t;\n    h += '<div class=\"chips\">' + (c.ctp || []).map(function (x) { return x.winner == null ? '<span class=\"chip none\">#' + x.hole + ' no winner<\/span>' : '<span class=\"chip\">#' + x.hole + ' ' + esc(names[x.winner]) + '<\/span>'; }).join('') + '<\/div>';\n    h += '<div class=\"scroll\"><table><tr><th><\/th>' + names.map(function (n, i) { return '<th style=\"color:' + col(i) + '\">' + esc(n) + '<\/th>'; }).join('') + '<\/tr>' +\n      [['Front', 'front'], ['Back', 'back'], ['Total', 'total'], ['Skins', 'skins'], ['Closest pin', 'ctp']].map(function (b) {\n        return '<tr><td>' + b[0] + '<\/td>' + r.money[b[1]].map(function (v) { return '<td class=\"' + mc(v) + '\">' + (Math.abs(v) > 0.004 ? money(v) : '\u2013') + '<\/td>'; }).join('') + '<\/tr>';\n      }).join('') +\n      '<tr><td><b>Net<\/b><\/td>' + r.dollars.map(function (v) { return '<td class=\"' + mc(v) + '\"><b>' + money(v) + '<\/b><\/td>'; }).join('') + '<\/tr>' +\n      '<tr><td>Skins won<\/td>' + r.skins.map(function (v) { return '<td>' + v + '<\/td>'; }).join('') + '<\/tr>' +\n      '<tr><td>League points<\/td>' + r.points.map(function (v) { return '<td>' + num(v) + '<\/td>'; }).join('') + '<\/tr>' +\n      '<tr><td>Handicap, this round \u2192 next<\/td>' + B.map(function (p, i) { return '<td>' + p.hcp + ' \u2192 ' + c.after.players[i].hcp + '<\/td>'; }).join('') + '<\/tr><\/table><\/div>';\n    h += '<div class=\"legend\">Gold = skin \u00b7 green = front, back or total winner \u00b7 blue = closest to the pin \u00b7 red = capped at net double bogey \u00b7 circle = birdie \u00b7 double circle = eagle \u00b7 \u2605 = round winner<\/div>';\n    h += '<\/div><\/details>';\n  });\n  app.innerHTML = h;\n})();\n<\/script>\n<\/body>\n<\/html>\n";
+function openWeb() {
+  if (TEST) { note('Not available during a test replay.'); return; }
+  const n = seasonCards().length, need = STATE ? STATE.roundsPlayed : 0;
+  $('webInfo').textContent = !STATE ? 'Set up the season first.' :
+    'Round cards on this PC for the ' + (STATE.season || '') + ' season: ' + n + ' of ' + need + '.' +
+    (n < need ? ' Click Add round card files to add the missing ones from your Sim League folder.' : '');
+  $('web').hidden = false;
+}
+function buildSite() {
+  const cards = seasonCards();
+  if (!cards.length) { $('webInfo').textContent = 'No finished rounds yet for this season.'; return; }
+  const data = JSON.stringify({ updated: new Date().toISOString().slice(0, 10), cards }).replace(/</g, '\\u003c');
+  const html = SITE_TEMPLATE.replace('/*__DATA__*/', () => data);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove();
+  $('web').hidden = true; note('Website saved to Downloads as index.html. Upload it to GitHub to update the guys\u2019 page.');
+}
+$('webBtn').onclick = openWeb;
+$('webSave').onclick = buildSite;
+$('webClose').onclick = () => { $('web').hidden = true; };
+$('webAdd').onclick = () => $('webFiles').click();
+$('webFiles').onchange = e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  let added = 0, bad = 0, done = 0;
+  files.forEach(f => { const rd = new FileReader(); rd.onload = () => {
+    try { const c = JSON.parse(rd.result); E.stateFromCard(c); addCards([c]); added++; } catch (x) { bad++; }
+    if (++done === files.length) { openWeb(); $('webInfo').textContent += ' Added ' + added + (bad ? ', skipped ' + bad + ' file(s) that were not round cards.' : '.'); }
+  }; rd.readAsText(f); });
+};
+// Fix or fill a score by hand: click a player's Gross box for that hole.
+$('tbl').addEventListener('click', e => {
+  const td = e.target.closest('td.fix'); if (!td || !MATCH) return;
+  const i = +td.dataset.p, n = +td.dataset.h, base = (MATCH.base || STATE);
+  const pid = Object.keys(PLAYERS).find(id => seasonIndex(id) === i);
+  if (pid == null) { note('No Pureplay player matches ' + base.players[i].name + '.'); return; }
+  const cur = (MATCH.raw[pid] || [])[n - 1];
+  const v = window.prompt(base.players[i].name + ', hole ' + n + ': gross strokes (as Pureplay counts them). Leave empty to clear.', cur == null ? '' : cur);
+  if (v === null) return;
+  if (v.trim() === '') { if (MATCH.raw[pid]) MATCH.raw[pid][n - 1] = null; }
+  else if (/^\d{1,2}$/.test(v.trim()) && +v > 0) grossFromScore(pid, n, +v);
+  else { note('Enter a whole number of strokes.'); return; }
+  if (MATCH.done) note('Changed after the round was final. The saved card was not changed.');
+  persist(); scheduleRender();
+});
+$('theme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; lsSet(K.theme, r.dataset.theme); };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 's' || e.key === 'S') $('sv').click(); if (e.key === 'Escape') { $('setup').hidden = true; $('web').hidden = true; } });
+window.addEventListener('beforeunload', () => { if (MATCH) { MATCH.players = PLAYERS; lsSet(K.match, MATCH); } });
+(() => { const t = lsGet(K.theme); if (t) document.documentElement.dataset.theme = t; })();
+
+render();
+connect();
+</script>
+</body>
+</html>
