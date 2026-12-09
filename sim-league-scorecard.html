@@ -458,7 +458,7 @@ function newMatch(matchId, courseName) {
 let saveTimer = null;
 function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (MATCH) { MATCH.players = PLAYERS; lsSet(K.match, MATCH); } }, 150); }
 
-/* -------- Who is who: Pureplay "John Moote" matches league "John" -------- */
+/* -------- Who is who: Pureplay "John" matches league "John" -------- */
 const first = s => String(s || '').trim().split(/\s+/)[0].toLowerCase();
 function seasonIndex(pid) {
   const base = (MATCH && MATCH.base) || STATE; const p = PLAYERS[pid];
